@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>HERO GAMES | لعبة البث المباشر</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{
+    font-family:'Cairo',system-ui,sans-serif;
+    background:#030818;
+    color:#f8fafc;
+    height:100vh; height:100dvh;
+    width:100vw;
+    overflow:hidden;
+    margin:0; padding:0;
+  }
+  ::-webkit-scrollbar{ width:4px; height:4px; }
+  ::-webkit-scrollbar-track{ background:rgba(15,23,42,.5); }
+  ::-webkit-scrollbar-thumb{ background:rgba(245,196,81,.45); border-radius:99px; }
+
+  /* الهيكل الرئيسي: شاشة اللعبة الكبيرة 64% في الأعلى + لوحة التحكم المدمجة 36% في الأسفل */
+  #app-shell{
+    display:flex;
+    flex-direction:column;
+    height:100vh; height:100dvh;
+    width:100%;
+    max-width:560px;
+    margin:0 auto;
+    background:#030818;
+  }
+  #stage-col{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:2px;
+    background:#020614;
+  }
+  #stage-wrap{
+    width:100%; height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    border-radius:14px;
+    border:2px solid rgba(245,196,81,.45);
+    background:radial-gradient(circle at 50% 0%,#142f72 0%,#06102b 60%,#020510 100%);
+  }
+  #stage-holder{ position:relative; }
+
+  /* مسرح 9:16 مصمم لبث تيك توك والهواتف بخطوط عملاقة واضحة */
+  #stage{
+    position:absolute; top:0; left:0;
+    width:1080px; height:1920px;
+    transform-origin:top left;
+    overflow:hidden;
+    display:flex; flex-direction:column;
+    background:radial-gradient(circle at 50% -5%,#1a3d8f 0%,#0b1d4d 42%,#050d24 78%,#02040c 100%);
+    color:#f8fafc;
+    font-family:'Cairo',sans-serif;
+  }
+  .st-deco{ position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(circle at 18% 8%,rgba(245,196,81,.16) 0%,transparent 40%),
+               radial-gradient(circle at 85% 6%,rgba(56,189,248,.18) 0%,transparent 42%); }
+  .st-grid{ position:absolute; inset:0; opacity:.05; pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px);
+    background-size:90px 90px; }
+
+  .st-head{ position:relative; z-index:2; padding:32px 44px 0; display:flex; align-items:center; justify-content:space-between; }
+  .st-brand{ display:flex; align-items:center; gap:16px; }
+  .st-logo{ width:78px; height:78px; flex:0 0 78px; border-radius:20px; overflow:hidden;
+    background:linear-gradient(135deg,#1d4ed8,#0b2c7e); display:flex; align-items:center; justify-content:center;
+    font-size:44px; border:3px solid rgba(245,196,81,.8); }
+  .st-logo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .st-title{ font-size:46px; font-weight:900; line-height:1.05;
+    background:linear-gradient(135deg,#fef08a,#f5c451 50%,#d97706);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .st-sub{ font-size:24px; color:#7dd3fc; font-weight:800; }
+
+  .st-top5{ position:relative; z-index:2; margin:16px 40px 0; display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .st-t5-card{ background:rgba(15,23,42,.88); border:2px solid rgba(245,196,81,.45); border-radius:18px; padding:10px 6px; text-align:center; }
+  .st-t5-rank{ font-size:20px; font-weight:900; color:#fde68a; }
+  .st-t5-name{ font-size:22px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .st-t5-pts{ font-size:26px; font-weight:900; color:#38bdf8; }
+
+  .st-body{ position:relative; z-index:2; flex:1; display:flex; flex-direction:column;
+    justify-content:flex-start; gap:24px; padding:22px 40px 18px; min-height:0; }
+  .st-body.st-idle{ justify-content:center; }
+
+  .st-chip{ align-self:center; padding:12px 36px; border-radius:999px; font-size:32px; font-weight:900;
+    color:#fef08a; background:rgba(245,196,81,.2); border:2px solid rgba(245,196,81,.65); }
+
+  /* صندوق السؤال الضخم الواضح جداً */
+  .st-qcard{
+    background:linear-gradient(180deg,#143585,#071640);
+    border:5px solid #f5c451;
+    border-radius:38px;
+    padding:48px 42px;
+    min-height:300px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:64px; font-weight:900; line-height:1.38; text-align:center; color:#ffffff;
+    text-shadow:0 4px 16px rgba(0,0,0,.65);
+    box-shadow:0 16px 65px rgba(245,196,81,.3),inset 0 0 50px rgba(56,189,248,.18);
+  }
+
+  /* الخيارات الأربعة بحجم كبير وواضح */
+  .st-options{ display:grid; grid-template-columns:1fr; gap:20px; }
+  .st-options.cols-1{ grid-template-columns:1fr; }
+  .st-opt{
+    display:flex; align-items:center; gap:24px;
+    padding:24px 44px; min-height:148px;
+    border-radius:30px;
+    background:linear-gradient(180deg,#102a6b,#061336);
+    border:4px solid rgba(245,196,81,.75);
+    font-size:46px; font-weight:900; line-height:1.25;
+    transition:all .18s ease; cursor:pointer;
+    clip-path:polygon(24px 0%,calc(100% - 24px) 0%,100% 50%,calc(100% - 24px) 100%,24px 100%,0% 50%);
+  }
+  .st-opt .st-badge{
+    width:74px; height:74px; flex:0 0 74px; border-radius:50%;
+    background:rgba(245,196,81,.22); border:3px solid rgba(245,196,81,.75); color:#fde047;
+    display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:900;
+  }
+  .st-opt.is-selected{ background:linear-gradient(180deg,#d97706,#92400e); border-color:#fef08a; }
+  .st-opt.is-correct{ background:linear-gradient(180deg,#10b981,#047857); border-color:#a7f3d0; }
+  .st-opt.is-correct .st-badge{ background:rgba(255,255,255,.25); border-color:#fff; color:#fff; }
+  .st-opt.is-wrong{ background:linear-gradient(180deg,#dc2626,#7f1d1d); border-color:#fecaca; }
+  .st-opt.is-dim{ opacity:.38; }
+
+  .st-winner-banner{ text-align:center; padding:24px 32px; border-radius:28px; font-size:38px; font-weight:900;
+    background:linear-gradient(135deg,rgba(16,185,129,.35),rgba(245,196,81,.32));
+    border:4px solid #34d399; color:#ecfdf5; }
+
+  .st-timer-wrap{ display:flex; align-items:center; gap:18px; }
+  .st-timer{ flex:1; height:26px; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; border:2px solid rgba(255,255,255,.22); }
+  .st-timer > i{ display:block; height:100%; background:linear-gradient(90deg,#38bdf8,#f5c451); transition:width .4s linear; }
+  .st-timer.urgent > i{ background:linear-gradient(90deg,#f43f5e,#fb7185); }
+  .st-timer-num{ font-size:44px; font-weight:900; color:#fde68a; min-width:86px; text-align:center; }
+  .st-timer-num.urgent{ color:#fb7185; }
+
+  .st-hint{ text-align:center; font-size:40px; font-weight:900; color:#a5f3fc;
+    background:rgba(56,189,248,.14); border:3px solid rgba(56,189,248,.45);
+    border-radius:26px; padding:22px 32px; }
+  .st-range{ text-align:center; font-size:38px; font-weight:900; color:#fde68a; }
+  .st-slots{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+  .st-slot{ width:92px; height:118px; border-radius:20px; display:flex; align-items:center; justify-content:center;
+    font-size:54px; font-weight:900; color:#7dd3fc;
+    background:rgba(56,189,248,.14); border:4px dashed rgba(56,189,248,.6); }
+  .st-slot.sm{ width:64px; height:86px; font-size:38px; border-radius:15px; }
+  .st-slot.solved{ color:#052e16; background:linear-gradient(180deg,#6ee7b7,#10b981); border:4px solid #a7f3d0; }
+
+  .st-feed{ display:flex; flex-direction:column; gap:12px; }
+  .st-feed-row{ display:flex; align-items:center; gap:18px; padding:18px 28px; border-radius:22px;
+    background:rgba(15,23,42,.85); border:2px solid rgba(148,163,184,.3); font-size:34px; font-weight:900; }
+  .st-feed-row.ok{ background:linear-gradient(180deg,#10b981,#047857); border-color:#a7f3d0; }
+  .st-feed-name{ color:#94a3b8; font-size:28px; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .st-feed-val{ flex:1; color:#f8fafc; }
+  .st-feed-ico{ font-size:36px; }
+  .st-feed-note{ font-size:26px; color:#7dd3fc; }
+  .st-feed-empty{ text-align:center; font-size:34px; color:#64748b; font-weight:800; padding:22px; }
+
+  .st-podium{ display:flex; flex-direction:column; gap:18px; }
+  .st-pod-row{ display:flex; align-items:center; justify-content:space-between; padding:24px 34px; border-radius:26px;
+    background:rgba(15,23,42,.92); border:3px solid rgba(245,196,81,.55); font-size:38px; font-weight:900; }
+  .st-pod-row.first{ background:linear-gradient(135deg,rgba(245,196,81,.38),rgba(15,23,42,.95)); border-color:#fde047; font-size:42px; }
+
+  .st-idle{ align-items:center; text-align:center; }
+  .st-idle-emoji{ font-size:210px; line-height:1; }
+  .st-idle-title{ font-size:76px; font-weight:900;
+    background:linear-gradient(135deg,#fef08a,#f5c451 50%,#d97706);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .st-idle-sub{ font-size:36px; color:#7dd3fc; font-weight:800; }
+  .st-foot{ position:relative; z-index:2; padding:0 48px 40px; display:flex; justify-content:space-between;
+    align-items:center; font-size:28px; color:#94a3b8; font-weight:800; }
+
+  .st-team-board{ display:grid; grid-template-columns:1fr 1fr; gap:22px; padding:0 16px; }
+  .st-team-card{ border-radius:32px; padding:32px 24px; text-align:center; background:rgba(15,23,42,.88); border:4px solid; }
+  .st-team-card.blue{ border-color:#3b82f6; background:linear-gradient(180deg,rgba(59,130,246,.24),rgba(15,23,42,.95)); }
+  .st-team-card.red{ border-color:#ef4444; background:linear-gradient(180deg,rgba(239,68,68,.24),rgba(15,23,42,.95)); }
+  .st-team-name{ font-size:34px; font-weight:900; margin-bottom:12px; }
+  .st-team-score{ font-size:94px; font-weight:900; line-height:1; }
+  .st-team-blue-name{ color:#93c5fd; }
+  .st-team-red-name{ color:#fca5a5; }
+
+  /* شريط التحكم السفلي الصغير والمدمج */
+  #bottom-dock{
+    flex:0 0 auto;
+    max-height:39vh;
+    overflow-y:auto;
+    background:#060e24;
+    border-top:2px solid rgba(245,196,81,.55);
+    padding:5px 6px 6px;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+  }
+  .fld{
+    width:100%; padding:5px 7px; border-radius:7px;
+    background:#020617; border:1px solid #334155;
+    color:#f8fafc; font-size:11px; font-family:inherit;
+  }
+  .fld:focus{ outline:none; border-color:#f5c451; }
+  .btn{
+    border-radius:7px; font-weight:900; font-size:10px;
+    padding:5px 6px; cursor:pointer; transition:.12s; line-height:1.1;
+  }
+  .btn:active{ transform:scale(.96); }
+  .round-type-btn.active{
+    background:linear-gradient(135deg,#f59e0b,#b45309);
+    color:#0b1220; border-color:#fde047 !important;
+  }
+  .gtype.active{ background:linear-gradient(135deg,#a855f7,#7e22ce); color:#fff; border-color:#c084fc; }
+  .ptab{ color:#cbd5e1; background:#0f172a; border:1px solid #334155; cursor:pointer; }
+  .ptab.active-tab{ background:linear-gradient(135deg,#f59e0b,#b45309); color:#0b1220; border-color:#fde047; }
+
+  #secret-badge{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:4px 8px; border-radius:7px; background:#020617; border:1px solid #334155;
+    font-size:10px; font-weight:900;
+  }
+  #secret-badge.is-set{ border-color:#10b981; background:rgba(16,185,129,.16); color:#6ee7b7; }
+  #secret-badge.is-empty{ color:#94a3b8; }
+  #secret-badge .reveal-btn{ padding:2px 6px; border-radius:5px; font-size:9px; font-weight:900; background:#1e293b; color:#cbd5e1; border:1px solid #475569; }
+
+  #lock-screen{ display:none; }
+  body.locked #lock-screen{ display:flex !important; }
+  body.locked #app-shell, body.locked #toast{ display:none !important; }
+
+  /* مربع الأسئلة العرضي وقابلية التكبير والتصغير */
+  .st-qcard.is-wide{
+    width:100%;
+    max-width:1020px;
+    min-height:250px;
+    padding:36px 54px;
+    font-size:60px;
+    border-radius:34px;
+  }
+  .st-qcard.is-zoomed{
+    min-height:430px;
+    padding:54px 58px;
+    font-size:74px;
+    border-width:7px;
+    box-shadow:0 24px 85px rgba(245,196,81,.45),inset 0 0 65px rgba(56,189,248,.24);
+  }
+  #stage-wrap.is-expanded{
+    border-color:#fde047;
+    box-shadow:0 0 28px rgba(245,196,81,.32);
+  }
+  body.dock-hidden #bottom-dock{
+    display:none !important;
+  }
+  body.dock-hidden #stage-col{
+    padding:4px;
+  }
+  #btn-restore-dock{
+    display:none;
+  }
+  body.dock-hidden #btn-restore-dock{
+    display:flex;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="lock-screen" class="fixed inset-0 z-[100] items-center justify-center bg-slate-950/95 backdrop-blur-md">
+  <div class="bg-slate-900 border-2 border-amber-400/50 rounded-2xl p-5 max-w-xs mx-4 shadow-2xl">
+    <div class="text-center mb-3">
+      <div class="text-4xl mb-1">🔒</div>
+      <h2 class="text-base font-black text-amber-300">HERO GAMES</h2>
+    </div>
+    <input id="lock-pass" type="password" class="fld mb-2 text-center text-base py-2" placeholder="كلمة المرور (hero123)" />
+    <button id="lock-btn" class="btn w-full bg-amber-500 text-slate-950 text-xs py-2.5">🔓 دخول</button>
+    <p id="lock-error" class="text-[11px] text-rose-400 text-center mt-1"></p>
+  </div>
+</div>
+
+<div id="app-shell">
+  <!-- 1. شاشة اللعبة الكبيرة والواضحة في الأعلى -->
+  <section id="stage-col">
+    <div id="stage-wrap">
+      <div id="stage-holder"><div id="stage"></div></div>
+    </div>
+  </section>
+
+  <!-- 2. شريط التحكم السفلي الصغير والمدمج -->
+  <section id="bottom-dock">
+
+    <!-- صف 1: اختيار نوع الجولة + أزرار التحكم السريعة + إخفاء اللوحة -->
+    <div class="flex items-center gap-1">
+      <div class="flex gap-0.5 shrink-0">
+        <button type="button" data-round-type="quiz" class="round-type-btn active btn bg-slate-800 border border-slate-600 text-slate-200 px-1.5">❓سؤال</button>
+        <button type="button" data-round-type="guess" class="round-type-btn btn bg-slate-800 border border-slate-600 text-slate-200 px-1.5">🔍تخمين</button>
+        <button type="button" data-round-type="teams" class="round-type-btn btn bg-slate-800 border border-slate-600 text-slate-200 px-1.5">🔵🔴فرق</button>
+      </div>
+      <div class="flex-1 grid grid-cols-5 gap-0.5">
+        <button id="dock-start" type="button" class="btn bg-emerald-600 text-white">▶️ابدأ</button>
+        <button id="dock-reveal" type="button" class="btn bg-amber-500 text-slate-950">💡كشف</button>
+        <button id="dock-next" type="button" class="btn bg-sky-600 text-white">⏭️التالي</button>
+        <button id="dock-podium" type="button" class="btn bg-purple-600 text-white">🏆تتويج</button>
+        <button id="dock-new-round" type="button" class="btn bg-rose-600 text-white">🔄جديد</button>
+      </div>
+      <button id="btn-toggle-dock" type="button" title="إخفاء لوحة التحكم" class="btn bg-slate-700 hover:bg-slate-600 text-amber-300 border border-amber-400/40 px-1.5 shrink-0">⬇️إخفاء</button>
+    </div>
+
+    <!-- صف التحكم في العرض والتكبير ولوحة المتصدرين نهاية الجولة -->
+    <div class="flex items-center justify-between gap-1 text-[10px] bg-slate-900/90 px-1.5 py-1 rounded-md border border-slate-700/70">
+      <div class="flex items-center gap-1">
+        <button id="btn-toggle-wide-q" type="button" class="btn bg-indigo-700 text-white px-1.5 py-0.5">↔️ عرضي</button>
+        <button id="btn-zoom-q" type="button" class="btn bg-sky-700 text-white px-1.5 py-0.5">🔍+ تكبير السؤال</button>
+        <button id="btn-zoom-stage" type="button" class="btn bg-violet-700 text-white px-1.5 py-0.5">🖥️ تكبير الشاشة</button>
+      </div>
+      <label class="flex items-center gap-1 text-amber-300 font-black cursor-pointer shrink-0">
+        <input id="chk-end-leaderboard" type="checkbox" checked class="accent-amber-500" />
+        <span>🏆 المتصدرين نهاية الجولة</span>
+      </label>
+    </div>
+
+    <!-- صف 2: من الفائز بالسؤال؟ + إدخال لاعب (دائماً ظاهر) -->
+    <div class="rounded-lg border border-emerald-500/60 bg-emerald-950/40 p-1 space-y-1">
+      <div class="flex items-center gap-1">
+        <span class="text-[10px] font-black text-emerald-300 shrink-0">🏆 الفائز / لاعب:</span>
+        <input id="plib-input" class="fld flex-1 py-1 px-1.5 text-[11px]" placeholder="اكتب اسم اللاعب..." />
+        <button id="btn-plib-add" type="button" class="btn bg-cyan-600 text-white px-2 shrink-0">➕حفظ</button>
+        <button id="btn-quick-win-input" type="button" class="btn bg-emerald-600 text-white px-2 shrink-0">⭐+نقطة</button>
+      </div>
+      <div id="winner-buttons" class="flex flex-wrap gap-1 max-h-12 overflow-y-auto"></div>
+    </div>
+
+    <!-- صف 3: تبويبات اختيار الأسئلة والتخمين والإضافات -->
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" class="ptab active-tab py-1 rounded text-[10px] font-black" data-tab="round">📚 الأسئلة</button>
+      <button type="button" class="ptab py-1 rounded text-[10px] font-black" data-tab="guess">🔍 تخمين</button>
+      <button type="button" class="ptab py-1 rounded text-[10px] font-black" data-tab="addq">➕ سؤال</button>
+      <button type="button" class="ptab py-1 rounded text-[10px] font-black" data-tab="teams">👑 الفرق</button>
+      <button type="button" class="ptab py-1 rounded text-[10px] font-black" data-tab="live">⚙️ أخرى</button>
+    </div>
+
+    <!-- 1. اختيار أسئلة الجولة (مفتوح افتراضياً) -->
+    <div id="pane-round" class="ppane space-y-1 bg-slate-900/85 p-1.5 rounded-lg border border-slate-700/70">
+      <div class="grid grid-cols-4 gap-1">
+        <select id="sel-cat" class="fld font-bold"></select>
+        <select id="sel-round" class="fld font-bold">
+          <option value="0">مجموعة ١</option><option value="1">مجموعة ٢</option><option value="2">مجموعة ٣</option>
+        </select>
+        <select id="sel-source" class="fld font-bold">
+          <option value="current">القسم الحالي</option><option value="all">كل الأقسام</option>
+        </select>
+        <select id="sel-perround" class="fld font-bold">
+          <option value="5">5 أسئلة</option><option value="10" selected>10 أسئلة</option>
+          <option value="15">15 سؤال</option><option value="20">20 سؤال</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2 text-[10px]">
+        <label class="flex items-center gap-1 text-slate-300 font-bold"><input id="chk-random" type="checkbox" class="accent-amber-500" /> عشوائي</label>
+        <label class="flex items-center gap-1 text-slate-300 font-bold">⏱️ <input id="quiz-sec" type="number" value="25" class="fld w-11 text-center py-0.5" />ث</label>
+        <label class="flex items-center gap-1 text-slate-300 font-bold">⭐ <input id="pts-per-win" type="number" value="1" class="fld w-9 text-center py-0.5" />ن</label>
+        <span id="round-progress-txt" class="text-amber-300 font-black mr-auto">1/10</span>
+      </div>
+      <div id="q-list" class="space-y-1 max-h-20 overflow-y-auto"></div>
+    </div>
+
+    <!-- 2. إعداد وتشغيل التخمين -->
+    <div id="pane-guess" class="ppane hidden space-y-1 bg-slate-900/85 p-1.5 rounded-lg border border-purple-700/60">
+      <div class="flex items-center gap-1">
+        <button type="button" data-gtype="word" class="gtype active btn bg-slate-800 border border-slate-600 text-slate-300 px-1.5">🔤كلمة</button>
+        <button type="button" data-gtype="number" class="gtype btn bg-slate-800 border border-slate-600 text-slate-300 px-1.5">🔢رقم</button>
+        <input id="g-manual-secret" type="password" class="fld flex-1" placeholder="اكتب الكلمة أو الرقم السري..." />
+        <button id="btn-set-manual-secret" type="button" class="btn bg-purple-600 text-white px-2 shrink-0">🔒تثبيت</button>
+        <button id="btn-start-guess" type="button" class="btn bg-fuchsia-600 text-white px-2 shrink-0">🚀ابدأ</button>
+      </div>
+      <div class="flex items-center gap-1">
+        <input id="g-hint" class="fld flex-1" placeholder="تلميح للمشاهدين..." />
+        <button id="g-random-word" type="button" class="btn bg-slate-800 border border-slate-600 text-purple-300 shrink-0">🎲كلمة</button>
+        <button id="g-random-num" type="button" class="btn bg-slate-800 border border-slate-600 text-cyan-300 shrink-0">🎲رقم</button>
+        <button id="g-from-lib" type="button" class="btn bg-indigo-700 text-white shrink-0">📚مكتبة</button>
+      </div>
+      <div id="secret-badge" class="is-empty">
+        <span id="secret-badge-text">🔒 لم يُحدد السر بعد</span>
+        <div class="flex items-center gap-1">
+          <span id="g-status" class="text-[9px] text-slate-400">جاهز</span>
+          <button id="secret-reveal" class="reveal-btn" type="button">👁️ كشف 3ث</button>
+        </div>
+      </div>
+      <div id="g-range-box" class="hidden grid grid-cols-2 gap-1">
+        <input id="g-min" type="number" class="fld" placeholder="من (1)" /><input id="g-max" type="number" class="fld" placeholder="إلى (100)" />
+      </div>
+      <div class="flex gap-1">
+        <input id="g-name" class="fld w-24" placeholder="اسم اللاعب" />
+        <input id="g-value" class="fld flex-1" placeholder="سجّل تخمين لاعب..." />
+        <button id="btn-add-guess" type="button" class="btn bg-emerald-600 text-white px-2 shrink-0">إرسال</button>
+      </div>
+      <div id="g-feed-panel" class="space-y-1 max-h-16 overflow-y-auto"></div>
+    </div>
+
+    <!-- 3. إضافة سؤال جديد أو استيراد -->
+    <div id="pane-addq" class="ppane hidden space-y-1 bg-slate-900/85 p-1.5 rounded-lg border border-slate-700/70">
+      <div class="flex gap-1">
+        <input id="nq-q" class="fld flex-1 font-bold" placeholder="نص السؤال الجديد..." />
+        <select id="nq-correct" class="fld w-16 font-bold">
+          <option value="0">صح: أ</option><option value="1">صح: ب</option><option value="2">صح: ج</option><option value="3">صح: د</option>
+        </select>
+        <button id="btn-add-q" type="button" class="btn bg-amber-500 text-slate-950 px-2.5 shrink-0">➕أضف</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1">
+        <input id="nq-0" class="fld" placeholder="أ" />
+        <input id="nq-1" class="fld" placeholder="ب" />
+        <input id="nq-2" class="fld" placeholder="ج" />
+        <input id="nq-3" class="fld" placeholder="د" />
+      </div>
+      <div class="flex gap-1">
+        <input id="import-text" class="fld flex-1 font-mono" placeholder="استيراد سريع: سؤال | أ | ب | ج | د | 1" />
+        <button id="btn-import" type="button" class="btn bg-sky-600 text-white px-2 shrink-0">استيراد</button>
+      </div>
+    </div>
+
+    <!-- 4. الفرق والمتصدرون -->
+    <div id="pane-teams" class="ppane hidden space-y-1 bg-slate-900/85 p-1.5 rounded-lg border border-slate-700/70">
+      <div class="flex items-center justify-between">
+        <label class="flex items-center gap-1 text-[10px] font-black text-slate-200">
+          <input id="chk-teams" type="checkbox" class="accent-amber-500" /> تفعيل الفريقين
+        </label>
+        <button id="btn-reset-scores" type="button" class="text-[10px] text-rose-400 font-bold">تصفير النقاط</button>
+      </div>
+      <div class="grid grid-cols-2 gap-1">
+        <div class="p-1 rounded border border-blue-500/50 bg-blue-950/30">
+          <div class="flex justify-between text-[10px] font-black text-blue-300"><span>🔵 الأزرق</span><span id="blue-score">0</span></div>
+          <div class="flex gap-1 mt-0.5"><input id="blue-add" class="fld py-0.5" placeholder="عضو..." /><button type="button" data-team="blue" class="team-add-btn btn bg-blue-600 text-white px-1.5">+</button></div>
+          <div id="blue-members" class="mt-0.5 max-h-12 overflow-y-auto"></div>
+        </div>
+        <div class="p-1 rounded border border-red-500/50 bg-red-950/30">
+          <div class="flex justify-between text-[10px] font-black text-red-300"><span>🔴 الأحمر</span><span id="red-score">0</span></div>
+          <div class="flex gap-1 mt-0.5"><input id="red-add" class="fld py-0.5" placeholder="عضو..." /><button type="button" data-team="red" class="team-add-btn btn bg-red-600 text-white px-1.5">+</button></div>
+          <div id="red-members" class="mt-0.5 max-h-12 overflow-y-auto"></div>
+        </div>
+      </div>
+      <div id="scores-panel" class="space-y-1 max-h-14 overflow-y-auto"></div>
+    </div>
+
+    <!-- 5. الصوت والربط -->
+    <div id="pane-live" class="ppane hidden space-y-1 bg-slate-900/85 p-1.5 rounded-lg border border-slate-700/70">
+      <div class="flex flex-wrap gap-1">
+        <button id="btn-toggle-sfx" type="button" class="btn bg-slate-800 border border-amber-400/40 text-amber-300"><span id="icon-sfx">🔊</span> صوت</button>
+        <button id="btn-toggle-voice" type="button" class="btn bg-slate-800 border border-sky-400/40 text-sky-300"><span id="icon-voice">🎙️</span> نطق</button>
+        <button id="btn-applause" type="button" class="btn bg-emerald-700 text-white">👏 تصفيق</button>
+        <button id="btn-plib-clear" type="button" class="btn bg-rose-900/70 text-rose-200">🗑️ مسح اللاعبين</button>
+        <button id="btn-lock-now" type="button" class="btn bg-slate-800 text-slate-300">🔒 قفل</button>
+      </div>
+      <div class="flex gap-1">
+        <input id="ws-url" class="fld flex-1 font-mono" dir="ltr" value="ws://localhost:21213/" />
+        <button id="btn-ws-conn" type="button" class="btn bg-emerald-600 text-white shrink-0">اتصال</button>
+        <span id="ws-badge" class="text-[9px] text-slate-400 self-center">غير متصل</span>
+      </div>
+    </div>
+
+  </section>
+
+<div id="secondary-controls-bag" class="hidden">
+  <span id="q-count">0</span>
+  <span id="quiz-status"></span>
+  <span id="round-num">1</span>
+  <span id="round-num-2">1</span>
+  <div id="round-progress"></div>
+  <span id="round-type-hint"></span>
+  <span id="pool-hint"></span>
+  <span id="secrets-count">0</span>
+  <div id="secrets-list"></div>
+  <span id="plib-count">0</span>
+  <div id="plib-list"></div>
+  <input id="qp-name" />
+  <input id="honor-name" /><input id="honor-msg" />
+  <input id="guess-sec" value="60" />
+  <input id="lib-value" /><input id="lib-hint" /><textarea id="lib-import"></textarea>
+  <input id="sim-user" /><input id="sim-msg" />
+  <input id="pass-old" /><input id="pass-new" />
+  <input id="chk-safe" type="checkbox" />
+</div>
+
+</div>
+
+
+    <button id="btn-restore-dock" type="button" title="إظهار لوحة التحكم"
+      class="fixed bottom-3 left-1/2 -translate-x-1/2 z-50 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500 text-slate-950 font-black text-xs shadow-2xl border-2 border-amber-200 cursor-pointer">
+      <span>⬆️ إظهار لوحة التحكم</span>
+    </button>
+
+<div id="toast" class="fixed top-2 left-1/2 -translate-x-1/2 z-[60] px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-400/60 text-amber-200 text-xs font-black shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $=(s,r=document)=>r.querySelector(s);
+  const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const AR='٠١٢٣٤٥٦٧٨٩', FA='۰۱۲۳۴۵۶۷۸۹';
+  const toLatinDigits=(s)=>String(s??'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[۰-۹]/g,d=>FA.indexOf(d));
+  function normalize(s){
+    return String(s??'').trim().toLowerCase()
+      .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه')
+      .replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ');
+  }
+  const URLP = new URLSearchParams(location.search);
+  const IS_PLAY_VIEW = URLP.get('view') === 'play';
+  const IS_BROADCAST = URLP.has('broadcast') || IS_PLAY_VIEW;
+  const IS_MOBILE = URLP.get('layout') === 'mobile';
+  if(IS_MOBILE) document.body.classList.add('mobile-layout');
+  if(IS_PLAY_VIEW) document.body.classList.add('play-view');
+  if(IS_BROADCAST) document.body.classList.add('broadcast-mode');
+
+  const LS_CATS = 'hero_games_cats_v3';
+  const LS_SECRETS = 'hero_secrets_v3';
+  const LS_PLAYERS = 'hero_players_v3';
+  const LS_ALLTIME = 'hero_alltime_v3';
+  const LS_PASSWORD = 'hero_games_password_v1';
+  const LS_AUTH = 'hero_games_auth_v1';
+  const DEFAULT_PASSWORD = 'hero123';
+
+  function getPassword(){
+    try{ return localStorage.getItem(LS_PASSWORD) || DEFAULT_PASSWORD; }
+    catch(e){ return DEFAULT_PASSWORD; }
+  }
+  function setPassword(p){
+    try{ localStorage.setItem(LS_PASSWORD, p); }catch(e){}
+  }
+
+  const DEFAULT_CATEGORIES = [
+    { id:'general', name:'ثقافة عامة', icon:'🌟', rounds:[
+      [
+        { q:'ما هي أطول سورة في القرآن الكريم؟', options:['سورة البقرة','سورة آل عمران','سورة النساء','سورة الكهف'], correct:0 },
+        { q:'ما هو أكبر كوكب في المجموعة الشمسية؟', options:['زحل','المشتري','نبتون','الأرض'], correct:1 },
+        { q:'ما هي عاصمة اليابان؟', options:['أوساكا','كيوتو','طوكيو','سيول'], correct:2 },
+        { q:'كم عدد لاعبي فريق كرة القدم داخل الملعب؟', options:['9','10','11','12'], correct:2 },
+        { q:'من هو مخترع المصباح الكهربائي؟', options:['نيكولا تسلا','توماس إديسون','جراهام بيل','ألفريد نوبل'], correct:1 }
+      ],[
+        { q:'ما هو أسرع حيوان بري في العالم؟', options:['الأسد','الفهد الصياد','النمر','الغزال'], correct:1 },
+        { q:'كم عدد قارات العالم؟', options:['5','6','7','8'], correct:2 }
+      ],[
+        { q:'ما هو العنصر الكيميائي الذي رمزه Au؟', options:['الفضة','الذهب','النحاس','الألمنيوم'], correct:1 }
+      ]
+    ]},
+    { id:'food', name:'طعام', icon:'🍔', rounds:[
+      [
+        { q:'ما هو المكون الرئيسي في صنع الخبز؟', options:['الدقيق','الحليب','البيض','السكر'], correct:0 },
+        { q:'ما نوع الطعام الذي يُصنع من حليب البقر ويُخمر؟', options:['الزبدة','الجبن','اللبن','القشطة'], correct:1 },
+        { q:'ما هي الفاكهة الصفراء الطويلة التي تحبها القرود؟', options:['الموز','الأناناس','الليمون','المانجو'], correct:0 },
+        { q:'ما هي الخضروات التي تجعلنا نبكي؟', options:['الثوم','البصل','الفلفل','الجزر'], correct:1 },
+        { q:'ما هو المشروب الساخن من حبوب البن؟', options:['الشاي','القهوة','الكاكاو','الحليب'], correct:1 }
+      ],[
+        { q:'ما هو الطبق الإيطالي المكون من عجين وصلصة وجبن؟', options:['الباستا','البيتزا','اللازانيا','الريزوتو'], correct:1 },
+        { q:'ما هو الطبق الياباني من أرز وسمك نيء؟', options:['الرامن','السوشي','التمبورا','الأودون'], correct:1 }
+      ],[
+        { q:'ما هو المكون الأساسي في صنع الشوكولاتة؟', options:['الكاكاو','البن','السكر','القرفة'], correct:0 }
+      ]
+    ]},
+    { id:'sports', name:'رياضة', icon:'⚽', rounds:[
+      [
+        { q:'أي دولة فازت بأول كأس عالم 1930؟', options:['البرازيل','أوروغواي','إيطاليا','الأرجنتين'], correct:1 },
+        { q:'ما الدولة العربية التي استضافت كأس العالم 2022؟', options:['الإمارات','السعودية','قطر','المغرب'], correct:2 }
+      ],[
+        { q:'الهداف التاريخي لدوري أبطال أوروبا؟', options:['ميسي','رونالدو','ليفاندوفسكي','بنزيما'], correct:1 }
+      ],[
+        { q:'في أي عام تأسس فيفا؟', options:['1898','1904','1912','1920'], correct:1 }
+      ]
+    ]},
+    { id:'custom', name:'أسئلة مخصصة 📥', icon:'📥', rounds:[[],[],[]] }
+  ];
+
+  const WORD_BANK = ['بيتزا','سوشي','كبسة','فلافل','شاورما','برغر','مكرونة','شوكولاتة','فراولة','بطيخ',
+    'عنب','ليمون','موز','تمر','عسل','جبن','لبن','خبز','أرز','دجاج','سمك','لحم','خضار','قهوة','شاي','عصير',
+    'ملح','سكر','فلفل','كمون','قرفة','زنجبيل','نعناع','ثوم','بصل','طماطم','خيار','جزر','بطاطس','باذنجان','كوسا',
+    'عدس','حمص','فول','بازلاء','ذرة','قمح','شوفان','نودلز','كسكس','دقيق','خميرة','بيض','حليب','طحينة','لوز','جوز',
+    'فستق','كاجو','بندق','زبيب','رمان','كيوي','مانجو','أناناس','أفوكادو'];
+
+  let state = {
+    mode:'idle',
+    categories:[], catIdx:0, roundIdx:0, index:0,
+    selected:null, reveal:false, winnerBanner:'',
+    timer:{ running:false, left:25, total:25 },
+    scores:{}, qAnswers:{}, qAnswerOrder:0,
+    guess:{ active:false, type:'word', secret:'', hint:'',
+      min:null, max:null, lowBound:null, highBound:null, guesses:[], solved:false },
+    celebration:null, supporter:null, prevMode:'idle',
+    roundConfig:{ questionsPerRound:10, pointsPerWin:1, source:'current', random:false },
+    roundType:'quiz', roundQuestions:[], roundProgress:0, roundNumber:1,
+    teams:{ enabled:false,
+      blue:{ name:'الفريق الأزرق', score:0, members:[] },
+      red:{ name:'الفريق الأحمر', score:0, members:[] } },
+    secretsLibrary:[],
+    playersLibrary:[],       // ⭐ أسماء اللاعبين المحفوظة
+    sessionScores:{},        // ⭐ نقاط كل جولات الجلسة
+    allTimeScores:{},        // ⭐ نقاط كل الوقت (localStorage)
+    settings:{ sfx:true, voice:true, showSafe:false, wideQuestion:true, zoomQuestion:false, zoomStage:false, showEndLeaderboard:true },
+    fx:0
+  };
+
+  let lastFx=null, pendingGuessType='word', timerInt=null, broadcastWin=null, liveSocket=null;
+  let customApplauseURL=null, customApplauseEl=null, celebrationTimer=null;
+  let pendingSecret = { value:'', hint:'', type:'word' };
+
+  function saveCats(){ try{ localStorage.setItem(LS_CATS, JSON.stringify(state.categories)); }catch(e){} }
+  function saveSecrets(){ try{ localStorage.setItem(LS_SECRETS, JSON.stringify(state.secretsLibrary)); }catch(e){} }
+  function loadCats(){ try{ const r=localStorage.getItem(LS_CATS); if(r){ const a=JSON.parse(r); if(Array.isArray(a)&&a.length) return a; } }catch(e){} return null; }
+  function loadSecrets(){ try{ const r=localStorage.getItem(LS_SECRETS); if(r){ const a=JSON.parse(r); if(Array.isArray(a)) return a; } }catch(e){} return []; }
+  function savePlayers(){ try{ localStorage.setItem(LS_PLAYERS, JSON.stringify(state.playersLibrary)); }catch(e){} }
+  function loadPlayers(){ try{ const r=localStorage.getItem(LS_PLAYERS); if(r){ const a=JSON.parse(r); if(Array.isArray(a)) return a; } }catch(e){} return []; }
+  function saveAllTime(){ try{ localStorage.setItem(LS_ALLTIME, JSON.stringify(state.allTimeScores)); }catch(e){} }
+  function loadAllTime(){ try{ const r=localStorage.getItem(LS_ALLTIME); if(r){ const o=JSON.parse(r); if(o && typeof o==='object') return o; } }catch(e){} return {}; }
+
+  function currentQuestions(){
+    const c = state.categories[state.catIdx]||state.categories[0];
+    if(!c) return [];
+    if(!c.rounds[state.roundIdx]) c.rounds[state.roundIdx]=[];
+    return c.rounds[state.roundIdx];
+  }
+
+  function activeQuestions(){
+    if(state.roundQuestions && state.roundQuestions.length) return state.roundQuestions;
+    return currentQuestions();
+  }
+  function getRoundPool(){
+    if(state.roundConfig.source === 'all'){
+      const all = [];
+      state.categories.forEach(cat=>{
+        (cat.rounds||[]).forEach(round=>{
+          (round||[]).forEach(q => all.push(q));
+        });
+      });
+      return all;
+    }
+    return currentQuestions();
+  }
+
+  let channel=null;
+  try{ channel=new BroadcastChannel('hero_games_916_v3'); }catch(e){}
+
+  // ★ Sanitize secret before sending to broadcast
+  function snapshot(){
+    const s = JSON.parse(JSON.stringify(state));
+    if(s.guess && !s.guess.solved && s.guess.secret){
+      s.guess.secret = s.guess.secret.replace(/[^\s]/g, '█');
+    }
+    return s;
+  }
+  function publish(){
+    const p={ type:'state', state:snapshot() };
+    try{ channel&&channel.postMessage(p); }catch(e){}
+    try{ if(broadcastWin&&!broadcastWin.closed) broadcastWin.postMessage(p,'*'); }catch(e){}
+  }
+  if(IS_BROADCAST){
+    const apply=(s)=>{ if(s&&s.guess){ state=s; renderStage(); } };
+    window.addEventListener('message',(e)=>{ if(e.data&&e.data.type==='state') apply(e.data.state); });
+    if(channel) channel.onmessage=(e)=>{ if(e.data&&e.data.type==='state') apply(e.data.state); };
+    try{ window.opener&&window.opener.postMessage({type:'hello'},'*'); }catch(e){}
+    setTimeout(()=>{ try{ channel&&channel.postMessage({type:'hello'}); }catch(e){} },400);
+  } else {
+    window.addEventListener('message',(e)=>{ if(e.data&&e.data.type==='hello') publish(); });
+    if(channel) channel.onmessage=(e)=>{ if(e.data&&e.data.type==='hello') publish(); };
+  }
+
+  // ============ AUDIO ============
+  let audioCtx=null;
+  function ensureCtx(){
+    if(!audioCtx){
+      try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+    }
+    return audioCtx;
+  }
+  function beep(kind){
+    if(!state.settings.sfx || IS_BROADCAST) return;
+    try{
+      const ctx = ensureCtx();
+      if(!ctx) return;
+      const doPlay = () => {
+        const now = ctx.currentTime + 0.03;
+        const seq = kind==='ok'?[523.25,659.25,783.99,1046.5]
+                  : kind==='bad'?[220,165]
+                  : kind==='time'?[880,660,880]:[660];
+        seq.forEach((f,i)=>{
+          const o=ctx.createOscillator(), g=ctx.createGain();
+          o.type='sine'; o.frequency.value=f;
+          const t = now + i*0.1;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.4, t+0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t+0.35);
+          o.connect(g).connect(ctx.destination);
+          o.start(t); o.stop(t+0.4);
+        });
+      };
+      if(ctx.state === 'suspended'){
+        ctx.resume().then(doPlay).catch(()=>{});
+      } else {
+        doPlay();
+      }
+    }catch(e){}
+  }
+  function playApplause(){
+    if(!state.settings.sfx || IS_BROADCAST) return;
+    try{
+      if(customApplauseURL){
+        if(customApplauseEl){ try{ customApplauseEl.pause(); customApplauseEl.currentTime=0; }catch(e){} }
+        customApplauseEl=new Audio(customApplauseURL);
+        customApplauseEl.volume=0.8;
+        customApplauseEl.play().catch(()=>{});
+        return;
+      }
+      const ctx = ensureCtx(); if(!ctx) return;
+      if(ctx.state==='suspended') ctx.resume();
+      const dur=4;
+      const buf=ctx.createBuffer(1, Math.floor(ctx.sampleRate*dur), ctx.sampleRate);
+      const d=buf.getChannelData(0), total=d.length;
+      for(let i=0;i<total;i++) d[i]=(Math.random()*2-1);
+      for(let c=0;c<120;c++){
+        const pos=Math.floor(Math.random()*total*0.9);
+        const len=Math.floor(ctx.sampleRate*(0.004+Math.random()*0.015));
+        const amp=0.5+Math.random()*0.5;
+        for(let j=0;j<len && pos+j<total;j++){
+          d[pos+j] += (Math.random()*2-1)*Math.pow(1-j/len,2)*amp;
+        }
+      }
+      for(let i=0;i<total;i++){
+        const t=i/total;
+        d[i] *= Math.min(1,t*5)*(t<0.65?1:Math.pow(1-(t-0.65)/0.35,1.2))*0.32;
+      }
+      const src=ctx.createBufferSource(); src.buffer=buf;
+      const f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=1700; f.Q.value=0.7;
+      const g=ctx.createGain(); g.gain.value=1;
+      src.connect(f).connect(g).connect(ctx.destination);
+      src.start();
+    }catch(e){}
+  }
+  function speak(text){
+    if(!state.settings.voice || IS_BROADCAST) return;
+    try{
+      if(!('speechSynthesis' in window)) return;
+      const u=new SpeechSynthesisUtterance(String(text));
+      u.lang='ar-SA'; u.rate=1.02;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function fireConfetti(){
+    try{ if(typeof confetti!=='function') return;
+      confetti({particleCount:180,spread:100,origin:{y:0.5},colors:['#f5c451','#38bdf8','#10b981','#fde047','#ffffff']});
+    }catch(e){}
+  }
+  function toast(msg){
+    const el=$('#toast'); if(!el) return;
+    el.textContent=msg; el.style.opacity='1';
+    clearTimeout(el._t);
+    el._t=setTimeout(()=>{ el.style.opacity='0'; },2600);
+  }
+
+  // ============ TIMER ============
+  function stopTimerInterval(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } }
+  function startCountdown(seconds, onExpire){
+    stopTimerInterval();
+    const total=Math.max(5, parseInt(seconds,10)||25);
+    state.timer={ running:true, left:total, total };
+    commit();
+    timerInt=setInterval(()=>{
+      state.timer.left--;
+      if(state.timer.left<=0){
+        state.timer.left=0; state.timer.running=false;
+        stopTimerInterval(); beep('time');
+        if(typeof onExpire==='function') onExpire();
+      } else if(state.timer.left<=5){ beep('click'); }
+      publish(); render();
+    },1000);
+  }
+
+  // ============ STAGE ============
+  const LETTERS=['أ','ب','ج','د'];
+  function safeOverlay(){
+    return `<div class="st-safe">
+      <div class="st-safe-top"><span>⛔ واجهة تيك توك العلوية</span></div>
+      <div class="st-safe-bottom"><span>⛔ منطقة التعليقات والهدايا</span></div>
+    </div>`;
+  }
+  function top5StripHTML(){
+    if(state.teams.enabled){
+      return `<div class="st-top5" style="grid-template-columns:1fr 1fr;">
+        <div class="st-t5-card" style="border-color:#3b82f6;background:rgba(59,130,246,.18)">
+          <div class="st-t5-rank" style="color:#93c5fd">🔵 ${esc(state.teams.blue.name)}</div>
+          <div class="st-t5-pts" style="color:#bfdbfe;font-size:38px">${state.teams.blue.score}</div>
+        </div>
+        <div class="st-t5-card" style="border-color:#ef4444;background:rgba(239,68,68,.18)">
+          <div class="st-t5-rank" style="color:#fca5a5">🔴 ${esc(state.teams.red.name)}</div>
+          <div class="st-t5-pts" style="color:#fecaca;font-size:38px">${state.teams.red.score}</div>
+        </div>
+      </div>`;
+    }
+    const sorted=Object.entries(state.scores).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const medals=['👑 1','🥈 2','🥉 3','⭐ 4','🔥 5'];
+    let cards='';
+    for(let i=0;i<5;i++){
+      const item=sorted[i];
+      cards += `<div class="st-t5-card ${i===0?'r1':''}">
+        <div class="st-t5-rank">${medals[i]}</div>
+        <div class="st-t5-name">${item?'@'+esc(item[0]):'—'}</div>
+        <div class="st-t5-pts">${item?item[1]:0}</div>
+      </div>`;
+    }
+    return `<div class="st-top5">${cards}</div>`;
+  }
+  function timerBarHTML(){
+    const show = state.timer.running || state.timer.left < state.timer.total;
+    if(!show) return '';
+    const pct = Math.max(0,Math.min(100,(state.timer.left/Math.max(1,state.timer.total))*100));
+    const urgent = state.timer.left<=5?' urgent':'';
+    return `<div class="st-timer-wrap">
+      <div class="st-timer${urgent}"><i style="width:${pct}%"></i></div>
+      <span class="st-timer-num${urgent}">${state.timer.left}ث</span>
+    </div>`;
+  }
+  function stageIdle(){
+    return `<div class="st-body st-idle">
+      <div class="st-idle-emoji bus-float">🎮</div>
+      <div class="st-idle-title">HERO GAMES</div>
+      <div class="st-idle-sub">أجب في التعليقات أو خمّن 🎯</div>
+    </div>`;
+  }
+  function stageQuiz(){
+    const qs=activeQuestions(), q=qs[state.index];
+    if(!q) return stageIdle();
+    const counts=[0,0,0,0];
+    Object.values(state.qAnswers).forEach(a=>{ if(counts[a.optionIdx]!==undefined) counts[a.optionIdx]++; });
+    const opts=q.options.map((opt,i)=>{
+      let cls='st-opt';
+      if(state.reveal){
+        if(i===q.correct) cls+=' is-correct';
+        else if(i===state.selected) cls+=' is-wrong';
+        else cls+=' is-dim';
+      } else if(i===state.selected) cls+=' is-selected';
+      return `<div class="${cls}" data-opt="${i}">
+        <span class="st-badge">${LETTERS[i]||(i+1)}</span>
+        <span style="flex:1">${esc(opt)}</span>
+        ${counts[i]>0?`<span style="font-size:24px;color:#fde68a;font-weight:900">(${counts[i]})</span>`:''}
+      </div>`;
+    }).join('');
+    const cat=state.categories[state.catIdx]||state.categories[0];
+    const banner = state.reveal&&state.winnerBanner?`<div class="st-winner-banner">${esc(state.winnerBanner)}</div>`:'';
+    const gridCls = q.options.length<=2?'st-options cols-1':'st-options';
+    const progress = Math.min(state.roundProgress+1, state.roundConfig.questionsPerRound);
+    return `<div class="st-body">
+      <div class="st-chip">${esc(cat.icon)} ${esc(cat.name)} • ج${state.roundNumber} • س${progress}/${state.roundConfig.questionsPerRound}</div>
+      ${timerBarHTML()}
+      <div class="st-qcard ${state.settings.wideQuestion?'is-wide':''} ${state.settings.zoomQuestion?'is-zoomed':''}">${esc(q.q)}</div>
+      <div class="${gridCls}">${opts}</div>
+      ${banner}
+    </div>`;
+  }
+  function wordExactCount(guess,secret){
+    const a=normalize(guess).replace(/\s/g,''), b=normalize(secret).replace(/\s/g,'');
+    let n=0; for(let i=0;i<Math.min(a.length,b.length);i++) if(a[i]===b[i]) n++;
+    return n;
+  }
+  function stageGuess(){
+    const g=state.guess, isNum=g.type==='number';
+    const secretStr=toLatinDigits(g.secret);
+    const cleanSecret = isNum ? secretStr : secretStr.replace(/\s/g,'');
+    const len=cleanSecret.length, small=len>8;
+    let slotsHTML;
+    if(g.solved){
+      slotsHTML = Array.from(cleanSecret).map(ch=>`<div class="st-slot${small?' sm':''} solved">${esc(ch)}</div>`).join('');
+    } else {
+      slotsHTML = Array.from({length:Math.min(len,14)},()=>`<div class="st-slot${small?' sm':''}">؟</div>`).join('');
+    }
+    let rangeTxt='';
+    if(isNum){
+      if(g.lowBound!==null||g.highBound!==null){
+        const lo=g.lowBound!==null?g.lowBound:(g.min!==null?g.min:'…');
+        const hi=g.highBound!==null?g.highBound:(g.max!==null?g.max:'…');
+        rangeTxt=`الرقم بين ${lo} و ${hi}`;
+      } else if(g.min!==null&&g.max!==null){ rangeTxt=`الرقم من ${g.min} إلى ${g.max}`; }
+    }
+    const feed=g.guesses.slice(0,5).map(x=>{
+      const icon=x.result==='correct'?'✅':x.result==='higher'?'⬆️':x.result==='lower'?'⬇️':'•';
+      const note=(x.result==='near'&&typeof x.exact==='number')?`<span class="st-feed-note">${x.exact} حرف</span>`:'';
+      return `<div class="st-feed-row${x.result==='correct'?' ok':''}">
+        <span class="st-feed-name">@${esc(x.name)}</span>
+        <span class="st-feed-val">${esc(x.value)}</span>
+        <span class="st-feed-ico">${icon}</span>${note}
+      </div>`;
+    }).join('');
+    return `<div class="st-body">
+      <div class="st-chip">${isNum?'🔢 خمّن الرقم':'🔤 خمّن الكلمة'}</div>
+      ${timerBarHTML()}
+      ${g.hint?`<div class="st-hint">💡 ${esc(g.hint)}</div>`:''}
+      ${rangeTxt?`<div class="st-range">${esc(rangeTxt)}</div>`:''}
+      <div class="st-slots">${slotsHTML}</div>
+      <div class="st-feed">${feed||'<div class="st-feed-empty">اكتب تخمينك… 👀</div>'}</div>
+    </div>`;
+  }
+  function stagePodium(){
+    if(state.celebration){
+      const c=state.celebration;
+      const emoji = c.type==='team' ? (c.team==='blue'?'🔵':'🔴')
+                  : c.type==='supporter' ? '💎' : '👑';
+      return `<div class="st-body st-idle">
+        <div class="st-idle-emoji bus-float">${emoji}</div>
+        <div class="st-idle-title" style="font-size:${c.type==='team'?'60px':'64px'}">${esc(c.name)}</div>
+        ${c.msg?`<div class="st-idle-sub" style="color:#fde68a">${esc(c.msg)}</div>`:''}
+      </div>`;
+    }
+    if(state.teams.enabled){
+      const b=state.teams.blue, r=state.teams.red;
+      const bw = b.score > r.score, rw = r.score > b.score;
+      return `<div class="st-body">
+        <div class="st-chip">🏆 منصة التتويج — جولة ${state.roundNumber}</div>
+        <div class="st-team-board">
+          <div class="st-team-card blue ${bw?'winner':''}">
+            <div class="st-team-name st-team-blue-name">🔵 ${esc(b.name)}</div>
+            <div class="st-team-score" style="color:#93c5fd">${b.score}</div>
+          </div>
+          <div class="st-team-card red ${rw?'winner':''}">
+            <div class="st-team-name st-team-red-name">🔴 ${esc(r.name)}</div>
+            <div class="st-team-score" style="color:#fca5a5">${r.score}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+    const sorted=Object.entries(state.scores).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const badges=['👑 الأول','🥈 الثاني','🥉 الثالث','⭐ الرابع','🔥 الخامس'];
+    let rows='';
+    for(let i=0;i<5;i++){
+      const item=sorted[i]; if(!item) continue;
+      rows += `<div class="st-pod-row ${i===0?'first':''}">
+        <span>${badges[i]}</span>
+        <span style="color:#fde68a">@${esc(item[0])}</span>
+        <span style="color:#38bdf8">${item[1]} نقطة</span>
+      </div>`;
+    }
+    if(!rows) rows='<p style="text-align:center;padding:40px;color:#94a3b8;font-size:30px">لا نتائج بعد</p>';
+    return `<div class="st-body">
+      <div class="st-chip">🏆 منصة التتويج — جولة ${state.roundNumber}</div>
+      <div class="st-podium">${rows}</div>
+    </div>`;
+  }
+  function stageSupporter(){
+    const s=state.supporter||{name:'',msg:''};
+    return `<div class="st-body st-idle">
+      <div class="st-idle-emoji bus-float">💎</div>
+      <div class="st-idle-title" style="font-size:56px">دعم سخي!</div>
+      <div class="st-qcard" style="max-width:900px;margin:0 auto;padding:36px">
+        <div style="font-size:60px;color:#fde68a;font-weight:900">@${esc(s.name)}</div>
+        ${s.msg?`<div style="font-size:30px;color:#7dd3fc;margin-top:16px;font-weight:700">${esc(s.msg)}</div>`:''}
+      </div>
+      <div class="st-idle-sub" style="color:#fde68a">شكراً لدعمك ❤️</div>
+    </div>`;
+  }
+  function buildStage(){
+    let body;
+    if(state.mode==='quiz'&&activeQuestions().length) body=stageQuiz();
+    else if(state.mode==='guess'&&state.guess.active) body=stageGuess();
+    else if(state.mode==='podium') body=stagePodium();
+    else if(state.mode==='supporter') body=stageSupporter();
+    else body=stageIdle();
+    return `
+      <div class="st-deco"></div>
+      <div class="st-grid"></div>
+      <div class="st-head">
+        <div class="st-brand">
+          <div class="st-logo">
+            <img src="hero-games-logo.png" alt="HERO GAMES"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <span style="display:none;font-size:54px">🎮</span>
+          </div>
+          <div>
+            <div class="st-title">HERO GAMES</div>
+            <div class="st-sub">${
+              state.mode==='guess'?'تحدي التخمين'
+              :state.mode==='supporter'?'تكريم الداعم'
+              :state.mode==='podium'?'منصة التتويج'
+              :'بث مباشر • مسابقات'}</div>
+          </div>
+        </div>
+      </div>
+      ${top5StripHTML()}
+      ${body}
+      <div class="st-foot">
+        <span>اكتب إجابتك في التعليقات 💬</span>
+        <span>#HERO_GAMES</span>
+      </div>
+      ${state.settings.showSafe?safeOverlay():''}
+    `;
+  }
+  function renderStage(){
+    const stage=$('#stage'); if(!stage) return;
+    stage.innerHTML=buildStage();
+    if(lastFx!==null && state.fx!==lastFx) fireConfetti();
+    lastFx=state.fx;
+    requestAnimationFrame(fitStage);
+  }
+  function fitStage(){
+    const wrap=$('#stage-wrap'), holder=$('#stage-holder'), stage=$('#stage');
+    if(!wrap||!holder||!stage) return;
+    const w=wrap.clientWidth, h=wrap.clientHeight;
+    if(w<=0||h<=0) return;
+    // ملائمة كاملة لشاشة الهاتف وبث تيك توك العمودي 9:16
+    const scale=Math.min(w/1080, h/1920);
+    stage.style.transform=`scale(${scale})`;
+    holder.style.width=(1080*scale)+'px';
+    holder.style.height=(1920*scale)+'px';
+  }
+
+  // ============ PANEL ============
+  function findPlayerTeam(name){
+    const n=normalize(name);
+    if(state.teams.blue.members.some(m=>normalize(m)===n)) return 'blue';
+    if(state.teams.red.members.some(m=>normalize(m)===n)) return 'red';
+    return null;
+  }
+  function updatePoolHint(){
+    const el=$('#pool-hint'); if(!el) return;
+    const pool=getRoundPool();
+    const count=state.roundConfig.questionsPerRound;
+    const actual=Math.min(count, pool.length);
+    const src=state.roundConfig.source==='all'?'كل الأقسام':'هذا القسم';
+    const mode=state.roundConfig.random?'عشوائي':'بالترتيب';
+    el.textContent=`🎯 ${actual} سؤال ${mode} من ${src} (${pool.length} متاح)`;
+  }
+  function updateSecretBadge(){
+    const badge=$('#secret-badge'); const txt=$('#secret-badge-text');
+    if(!badge||!txt) return;
+    if(pendingSecret.value){
+      badge.classList.remove('is-empty'); badge.classList.add('is-set');
+      const typeLabel = pendingSecret.type==='number'?'رقم':'كلمة';
+      txt.textContent = `✅ السر محفوظ (${typeLabel}) — لن يظهر للمشاهد`;
+    } else {
+      badge.classList.remove('is-set'); badge.classList.add('is-empty');
+      txt.textContent = '🔒 لم يُحدد السر بعد';
+    }
+  }
+  function setPendingSecret(value, hint, type){
+    pendingSecret = { value:String(value||'').trim(), hint:String(hint||'').trim(), type:type||'word' };
+    updateSecretBadge();
+  }
+  function clearPendingSecret(){
+    pendingSecret = { value:'', hint:'', type:'word' };
+    updateSecretBadge();
+  }
+  // ⭐ إدارة مكتبة اللاعبين
+  function addPlayerToLibrary(name){
+    const n = String(name||'').trim().replace(/^@+/,'').slice(0,20);
+    if(!n) return false;
+    if(state.playersLibrary.some(p => normalize(p) === normalize(n))) return false;
+    state.playersLibrary.push(n);
+    commit();
+    return true;
+  }
+  function removePlayerFromLibrary(name){
+    const idx = state.playersLibrary.findIndex(p => normalize(p) === normalize(name));
+    if(idx >= 0){ state.playersLibrary.splice(idx, 1); commit(); }
+  }
+  function givePointToPlayer(name, pts){
+    const n = String(name||'').trim().replace(/^@+/,'');
+    if(!n) return;
+    pts = Number(pts) || 1;
+    state.scores[n] = (state.scores[n] || 0) + pts;
+    state.sessionScores[n] = (state.sessionScores[n] || 0) + pts;
+    state.allTimeScores[n] = (state.allTimeScores[n] || 0) + pts;
+    if(state.teams.enabled){
+      const team = findPlayerTeam(n);
+      if(team) state.teams[team].score += pts;
+    }
+    state.fx++;
+    beep('ok');
+    fireConfetti();
+    toast(`✅ +${pts} لـ @${n}`);
+    speak(`نقطة لـ ${n}`);
+    commit();
+  }
+
+  // ⭐ عرض مكتبة اللاعبين
+  function renderPlayersLibrary(){
+    if(IS_BROADCAST) return;
+    const list = $('#plib-list');
+    const count = $('#plib-count');
+    if(count) count.textContent = state.playersLibrary.length;
+    if(!list) return;
+    if(!state.playersLibrary.length){
+      list.innerHTML = '<p class="text-[10px] text-slate-500 py-2 text-center">لا يوجد لاعبون بعد. أضف من تعليقات البث.</p>';
+      return;
+    }
+    list.innerHTML = state.playersLibrary.map(name => {
+      const rp = state.scores[name] || 0;
+      const sp = state.sessionScores[name] || 0;
+      const ap = state.allTimeScores[name] || 0;
+      const team = findPlayerTeam(name);
+      const teamIcon = team==='blue'?'🔵':team==='red'?'🔴':'';
+      return `<div class="flex items-center gap-1 text-[11px] px-2 py-1.5 rounded bg-slate-950/70 border border-slate-800">
+        <span class="text-slate-100 font-black truncate flex-1">${teamIcon} @${esc(name)}</span>
+        <span class="text-amber-400 text-[9px] font-black">ج${rp}</span>
+        <span class="text-sky-400 text-[9px] font-black">ك${sp}</span>
+        <span class="text-emerald-400 text-[9px] font-black">د${ap}</span>
+        <button data-plib-pts="${esc(name)}" class="text-[10px] bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-0.5 rounded font-black shrink-0">+1</button>
+        <button data-plib-del="${esc(name)}" class="text-[12px] text-rose-400 font-black px-1 shrink-0">×</button>
+      </div>`;
+    }).join('');
+  }
+
+  // ⭐ عرض أزرار الفائز دائماً في الشريط السفلي لاختيار الفائز بضغطة واحدة
+  function renderWinnerPicker(){
+    if(IS_BROADCAST) return;
+    const btns = $('#winner-buttons');
+    if(!btns) return;
+    const allNames = Array.from(new Set([...state.playersLibrary, ...Object.keys(state.scores)]));
+    if(!allNames.length){
+      btns.innerHTML = '<span class="text-[10px] text-slate-400">أضف أسماء اللاعبين أعلاه ليظهروا هنا كأزرار فوز سريعة 👆</span>';
+      return;
+    }
+    const q = activeQuestions()[state.index];
+    const correctIdx = (state.mode === 'quiz' && q) ? q.correct : -1;
+    btns.innerHTML = allNames.map(name => {
+      const answered = name in state.qAnswers;
+      const isCorrect = answered && state.qAnswers[name].optionIdx === correctIdx;
+      const pts = state.scores[name] || 0;
+      const cls = isCorrect
+        ? 'bg-emerald-600 text-white border-emerald-300'
+        : 'bg-slate-800 hover:bg-emerald-700 text-slate-100 border-slate-600';
+      return `<button type="button" data-winner="${esc(name)}" class="btn ${cls} border px-2 py-1 text-[10px] flex items-center gap-1">
+        <span>${isCorrect?'✅':'👑'} @${esc(name)}</span>
+        <span class="px-1 rounded bg-black/40 text-amber-300">${pts}</span>
+      </button>`;
+    }).join('');
+    btns.querySelectorAll('[data-winner]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const winnerName = btn.dataset.winner;
+        givePointToPlayer(winnerName, state.roundConfig.pointsPerWin);
+        if(state.mode === 'quiz'){
+          state.winnerBanner = `🎉 الفائز: @${winnerName} (+${state.roundConfig.pointsPerWin})`;
+          renderStage();
+        }
+      });
+    });
+  }
+
+  function renderPanel(){
+    if(IS_BROADCAST) return;
+    const selCat=$('#sel-cat');
+    if(selCat && selCat.options.length!==state.categories.length){
+      selCat.innerHTML=state.categories.map((c,i)=>`<option value="${i}">${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+    }
+    if(selCat) selCat.value=String(state.catIdx);
+    const selR=$('#sel-round'); if(selR) selR.value=String(state.roundIdx);
+    const selP=$('#sel-perround'); if(selP) selP.value=String(state.roundConfig.questionsPerRound);
+    const ppw=$('#pts-per-win'); if(ppw&&document.activeElement!==ppw) ppw.value=state.roundConfig.pointsPerWin;
+
+    const pct=Math.min(100,(state.roundProgress/state.roundConfig.questionsPerRound)*100);
+    const pbar=$('#round-progress'); if(pbar) pbar.style.width=pct+'%';
+    const ptxt=$('#round-progress-txt'); if(ptxt) ptxt.textContent=`${Math.min(state.roundProgress,state.roundConfig.questionsPerRound)}/${state.roundConfig.questionsPerRound}`;
+    const rnum=$('#round-num'); if(rnum) rnum.textContent=state.roundNumber;
+    const rnum2=$('#round-num-2'); if(rnum2) rnum2.textContent=state.roundNumber;
+
+    const qs=currentQuestions();
+    ($('#q-count')||{}).textContent=qs.length;
+    const list=$('#q-list');
+    if(!qs.length){
+      list.innerHTML='<p class="text-[11px] text-slate-500 px-1 py-2">لا توجد أسئلة.</p>';
+    } else {
+      list.innerHTML=qs.map((q,i)=>`
+        <div class="flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-950/60 border border-slate-800">
+          <span class="text-[10px] font-black text-amber-400 w-4 text-center shrink-0">${i+1}</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-[11px] font-bold text-slate-100 truncate">${esc(q.q)}</p>
+            <p class="text-[10px] text-emerald-400 truncate">✔ ${esc(q.options[q.correct])}</p>
+          </div>
+          <button data-act="play-q" data-i="${i}" class="text-[10px] px-1.5 py-1 rounded bg-sky-600/30 text-sky-300 border border-sky-500/40 shrink-0">عرض</button>
+          <button data-act="del-q" data-i="${i}" class="text-[10px] px-1.5 py-1 rounded bg-rose-600/30 text-rose-300 border border-rose-500/40 shrink-0">حذف</button>
+        </div>`).join('');
+    }
+
+    const st=$('#quiz-status');
+    if(state.mode==='quiz'){ st.textContent=`س${state.index+1}`; st.className='text-[10px] font-black text-emerald-400'; }
+    else if(state.mode==='guess'){ st.textContent='تخمين'; st.className='text-[10px] font-black text-purple-400'; }
+    else if(state.mode==='supporter'){ st.textContent='تكريم'; st.className='text-[10px] font-black text-fuchsia-400'; }
+    else if(state.mode==='podium'){ st.textContent='تتويج'; st.className='text-[10px] font-black text-amber-400'; }
+    else { st.textContent='جاهز'; st.className='text-[10px] font-bold text-slate-400'; }
+
+    const g=state.guess, gs=$('#g-status');
+    if(g.active){
+      gs.textContent=g.solved?'حُلّت ✅':`${g.guesses.length} تخمين`;
+      gs.className='text-[10px] font-black '+(g.solved?'text-emerald-400':'text-amber-400');
+    } else { gs.textContent='لم تبدأ'; gs.className='text-[10px] font-bold text-slate-400'; }
+    const fp=$('#g-feed-panel');
+    if(!g.active||!g.guesses.length){
+      fp.innerHTML='<p class="text-[11px] text-slate-500 px-1 py-2">لا تخمينات بعد.</p>';
+    } else {
+      fp.innerHTML=g.guesses.map(x=>{
+        const icon=x.result==='correct'?'✅':x.result==='higher'?'⬆️':x.result==='lower'?'⬇️':'•';
+        return `<div class="flex items-center gap-1.5 text-[11px] px-1.5 py-1 rounded bg-slate-950/60 border border-slate-800">
+          <span class="text-slate-400 truncate max-w-[70px] shrink-0">@${esc(x.name)}</span>
+          <span class="font-black text-slate-100 flex-1 truncate">${esc(x.value)}</span>
+          <span class="${x.result==='correct'?'text-emerald-400':'text-amber-300'} shrink-0">${icon}</span>
+        </div>`;
+      }).join('');
+    }
+
+    ($('#secrets-count')||{}).textContent = state.secretsLibrary.length;
+    const sl=$('#secrets-list');
+    if(!state.secretsLibrary.length){
+      sl.innerHTML='<p class="text-[10px] text-slate-500 px-1 py-2">لا أسرار بعد.</p>';
+    } else {
+      sl.innerHTML = state.secretsLibrary.map((s,i)=>`
+        <div class="flex items-center gap-1 text-[10px] px-1.5 py-1 rounded bg-slate-950/70 border border-slate-800">
+          <span class="text-indigo-300 font-black shrink-0">${s.type==='number'?'🔢':'🔤'}</span>
+          <span class="text-slate-100 truncate flex-1">${esc(s.value)}</span>
+          ${s.hint?`<span class="text-slate-500 truncate max-w-[60px]">(${esc(s.hint)})</span>`:''}
+          <button data-lib-use="${i}" class="text-[10px] text-emerald-400 font-black px-1">استخدام</button>
+          <button data-lib-del="${i}" class="text-[10px] text-rose-400 font-black px-1">حذف</button>
+        </div>`).join('');
+    }
+
+    const chk=$('#chk-teams'); if(chk) chk.checked=state.teams.enabled;
+    $('#blue-score').textContent = state.teams.blue.score;
+    $('#red-score').textContent = state.teams.red.score;
+    const renderMembers=(list, team)=>{
+      if(!list.length) return '<p class="text-[10px] text-slate-500">لا أعضاء</p>';
+      return list.map((m,i)=>`
+        <div class="flex justify-between text-[10px] text-slate-300">
+          <span class="truncate">@${esc(m)}</span>
+          <button data-team-rm="${team}" data-idx="${i}" class="text-rose-400 shrink-0 ml-1">×</button>
+        </div>`).join('');
+    };
+    $('#blue-members').innerHTML = renderMembers(state.teams.blue.members, 'blue');
+    $('#red-members').innerHTML = renderMembers(state.teams.red.members, 'red');
+
+    const sp=$('#scores-panel');
+    const sorted=Object.entries(state.scores).sort((a,b)=>b[1]-a[1]);
+    if(!sorted.length){ sp.innerHTML='<p class="text-[11px] text-slate-500">لا نقاط.</p>'; }
+    else {
+      sp.innerHTML=sorted.map(([u,pts],idx)=>{
+        const team=findPlayerTeam(u);
+        const teamBadge = team==='blue'?'🔵':team==='red'?'🔴':'';
+        return `<div class="flex items-center justify-between text-[11px] px-2 py-1 rounded bg-slate-950/70 border border-slate-800">
+          <span class="font-bold text-slate-200 truncate">${idx+1}. ${teamBadge} @${esc(u)}</span>
+          <span class="font-black text-amber-300 shrink-0 ml-1">${pts}</span>
+        </div>`;
+      }).join('');
+    }
+
+    ($('#icon-sfx')||{}).textContent=state.settings.sfx?'🔊':'🔇';
+    ($('#icon-voice')||{}).textContent=state.settings.voice?'🎙️':'🤫';
+    const chkS=$('#chk-safe'); if(chkS) chkS.checked=!!state.settings.showSafe;
+    const chkLB=$('#chk-end-leaderboard'); if(chkLB) chkLB.checked=state.settings.showEndLeaderboard!==false;
+
+    const srcEl=$('#sel-source'); if(srcEl) srcEl.value=state.roundConfig.source;
+    const rndEl=$('#chk-random'); if(rndEl) rndEl.checked=state.roundConfig.random;
+    $$('.round-type-btn').forEach(b=>b.classList.toggle('active', b.dataset.roundType===state.roundType));
+
+    const hint=$('#round-type-hint');
+    if(hint){
+      hint.textContent = state.roundType==='quiz'
+        ? '🎯 جولة أسئلة — اضغط «🔄 جولة جديدة» للبدء'
+        : state.roundType==='guess'
+        ? '🔍 جولة تخمين — اضغط «🔄 جولة جديدة» ثم اختر السر واضغط 🚀'
+        : '🔵🔴 جولة فرق — اضغط «🔄 جولة جديدة» (يُفعّل وضع الفرق)';
+    }
+
+    updatePoolHint();
+    updateSecretBadge();
+    renderPlayersLibrary();
+    renderWinnerPicker();
+  }
+  function render(){ renderStage(); renderPanel(); }
+  function commit(){ saveCats(); saveSecrets(); savePlayers(); saveAllTime(); publish(); render(); }
+
+  // ============ ACTIONS ============
+  function awardPoint(name, pts){
+    if(!name || !pts) return;
+    state.scores[name] = (state.scores[name]||0) + pts;
+    state.sessionScores[name] = (state.sessionScores[name]||0) + pts;
+    state.allTimeScores[name] = (state.allTimeScores[name]||0) + pts;
+    if(state.teams.enabled){
+      const team = findPlayerTeam(name);
+      if(team) state.teams[team].score += pts;
+    }
+  }
+
+  function startQuiz(){
+    const pool = getRoundPool();
+    if(!pool.length){ toast('لا أسئلة'); return; }
+    const count = Math.min(state.roundConfig.questionsPerRound, pool.length);
+    let selected;
+    if(state.roundConfig.random){
+      selected = [...pool].sort(()=>Math.random()-0.5).slice(0, count);
+    } else {
+      selected = pool.slice(0, count);
+    }
+    state.roundQuestions = selected;
+    state.mode='quiz';
+    state.index=0; state.selected=null; state.reveal=false;
+    state.winnerBanner=''; state.qAnswers={}; state.qAnswerOrder=0;
+    state.roundProgress=0;
+    const sec=parseInt($('#quiz-sec').value,10)||25;
+    startCountdown(sec,()=>revealAnswer());
+    beep('click');
+    speak('لنبدأ! السؤال الأول');
+    toast(`🎯 ${count} سؤال ${state.roundConfig.random?'عشوائي':'بالترتيب'}`);
+  }
+  function revealAnswer(){
+    const qs=activeQuestions();
+    if(state.mode!=='quiz'||!qs.length||state.reveal) return;
+    state.reveal=true; stopTimerInterval(); state.timer.running=false;
+    const q=qs[state.index];
+    if(!q) return;
+    const correct=Object.entries(state.qAnswers)
+      .filter(([,a])=>a.optionIdx===q.correct)
+      .sort((a,b)=>a[1].order-b[1].order);
+    if(correct.length>0){
+      const fastest=correct[0][0];
+      const pts=state.roundConfig.pointsPerWin;
+      awardPoint(fastest, pts);
+      state.winnerBanner=`🎉 @${fastest} +${pts} نقطة`;
+      state.fx++; beep('ok'); playApplause(); speak(`مبروك لـ ${fastest}`);
+    } else if(state.selected===q.correct){
+      state.winnerBanner=`✅ الصحيحة: ${q.options[q.correct]}`;
+      beep('ok');
+    } else {
+      state.winnerBanner=`💡 الصحيحة: ${q.options[q.correct]}`;
+      beep('bad'); speak('الإجابة: '+q.options[q.correct]);
+    }
+    commit();
+  }
+  function nextQuestion(){
+    const qs=activeQuestions(); if(!qs.length) return;
+    state.roundProgress++;
+    if(state.roundProgress >= state.roundConfig.questionsPerRound || state.index+1 >= qs.length){
+      stopTimerInterval(); state.timer.running=false;
+      if(state.settings.showEndLeaderboard){
+        state.mode='podium'; state.fx++;
+        commit();
+        setTimeout(showWinnerCelebration, 700);
+      } else {
+        state.mode='idle';
+        toast('✅ انتهت الجولة (عرض المتصدرين مخفي)');
+        commit();
+      }
+      return;
+    }
+    state.index++;
+    state.selected=null; state.reveal=false; state.winnerBanner='';
+    state.qAnswers={}; state.qAnswerOrder=0;
+    const sec=parseInt($('#quiz-sec').value,10)||25;
+    startCountdown(sec,()=>revealAnswer());
+    beep('click'); speak('السؤال التالي');
+  }
+  function showWinnerCelebration(){
+    if(state.mode!=='podium') return;
+    if(state.teams.enabled){
+      const b=state.teams.blue.score, r=state.teams.red.score;
+      if(b===r && b===0) return;
+      const winner = b>r ? 'blue' : r>b ? 'red' : null;
+      if(!winner){
+        state.celebration = { type:'team', team:'blue', name:'تعادل!', msg:`${b} - ${r}` };
+        playApplause(); fireConfetti(); speak('تعادل مثير!');
+      } else {
+        state.celebration = { type:'team', team:winner, name:state.teams[winner].name, msg:`${state.teams[winner].score} نقطة` };
+        playApplause(); fireConfetti();
+        speak(`الفائز بالجولة ${state.teams[winner].name}`);
+      }
+    } else {
+      const sorted=Object.entries(state.scores).sort((a,b)=>b[1]-a[1]);
+      if(!sorted.length) return;
+      const [name,score]=sorted[0];
+      state.celebration={ type:'winner', name, msg:`${score} نقطة` };
+      playApplause(); fireConfetti();
+      speak(`مبراطور الجولة ${name} بنتيجة ${score} نقطة`);
+    }
+    commit();
+    if(celebrationTimer) clearTimeout(celebrationTimer);
+    celebrationTimer=setTimeout(()=>{
+      if(state.mode==='podium'){ state.celebration=null; commit(); }
+    },8000);
+  }
+
+  function setRoundType(type){
+    if(!['quiz','guess','teams'].includes(type)) return;
+    state.roundType = type;
+    $$('.round-type-btn').forEach(b=>b.classList.toggle('active', b.dataset.roundType===type));
+    if(type === 'quiz'){
+      state.teams.enabled = false;
+      const chk = $('#chk-teams'); if(chk) chk.checked = false;
+      const pool = getRoundPool();
+      if(pool.length){
+        state.roundQuestions = pool.slice(0, state.roundConfig.questionsPerRound);
+        state.mode = 'quiz';
+        state.index = 0; state.reveal = false; state.selected = null;
+      }
+      const tabRound = $('[data-tab="round"]'); if(tabRound) tabRound.click();
+    } else if(type === 'guess'){
+      const tabGuess = $('[data-tab="guess"]'); if(tabGuess) tabGuess.click();
+      if(state.guess.active) state.mode = 'guess';
+    } else if(type === 'teams'){
+      state.teams.enabled = true;
+      const chk = $('#chk-teams'); if(chk) chk.checked = true;
+      const tabTeams = $('[data-tab="teams"]'); if(tabTeams) tabTeams.click();
+    }
+    commit();
+  }
+  function endCurrentRound(){
+    if(state.mode !== 'quiz' && state.mode !== 'guess'){
+      toast('لا توجد جولة نشطة');
+      return;
+    }
+    stopTimerInterval();
+    state.timer.running = false;
+    state.qAnswers = {};
+    state.qAnswerOrder = 0;
+    state.selected = null;
+    state.reveal = false;
+    state.winnerBanner = '';
+    if(state.settings.showEndLeaderboard){
+      state.mode = 'podium';
+      state.fx++;
+      commit();
+      setTimeout(showWinnerCelebration, 500);
+    } else {
+      state.mode = 'idle';
+      commit();
+    }
+    speak('انتهت الجولة!');
+    toast('🏆 انتهت الجولة — التتويج');
+  }
+  function startNewRound(){
+    const hasActivity = state.mode !== 'idle' ||
+                        Object.keys(state.scores).length > 0 ||
+                        state.teams.blue.score > 0 ||
+                        state.teams.red.score > 0;
+    const nextNum = hasActivity ? state.roundNumber + 1 : state.roundNumber;
+    const msg = hasActivity
+      ? `بدء جولة ${nextNum} جديدة؟\nسيتم تصفير نقاط الجولة الحالية.`
+      : `بدء الجولة ${nextNum}؟`;
+    if(!confirm(msg)) return;
+
+    stopTimerInterval();
+    state.timer.running = false;
+    if(hasActivity) state.roundNumber = nextNum;
+
+    state.scores = {};
+    state.teams.blue.score = 0;
+    state.teams.red.score = 0;
+    state.qAnswers = {};
+    state.qAnswerOrder = 0;
+    state.selected = null;
+    state.reveal = false;
+    state.winnerBanner = '';
+    state.roundProgress = 0;
+    state.roundQuestions = [];
+    state.celebration = null;
+    state.supporter = null;
+    state.index = 0;
+    state.guess = { active:false, type:'word', secret:'', hint:'',
+      min:null, max:null, lowBound:null, highBound:null, guesses:[], solved:false };
+    clearPendingSecret();
+
+    if(state.roundType === 'quiz'){
+      startQuiz();
+    } else if(state.roundType === 'guess'){
+      state.mode = 'idle';
+      commit();
+      toast(`🔄 جولة ${state.roundNumber} جاهزة — اختر السر واضغط 🚀`);
+      speak(`جولة ${state.roundNumber} — التخمين`);
+    } else if(state.roundType === 'teams'){
+      if(!state.teams.enabled) state.teams.enabled = true;
+      state.mode = 'idle';
+      commit();
+      toast(`🔄 جولة ${state.roundNumber} — الفرق جاهزة`);
+      speak(`جولة ${state.roundNumber} — الفرق`);
+    }
+  }
+
+  // ============ IMPORT ============
+  function normalizeQ(o){
+    if(!o||typeof o!=='object') return null;
+    const q=o.q??o.question??o.text??o['سؤال'];
+    const options=o.options??o.answers??o.choices??o['خيارات'];
+    let correct=o.correct??o.answer??o['صحيح']??0;
+    if(!q||!Array.isArray(options)||options.length<2) return null;
+    const opts=options.slice(0,4).map(v=>String(v).trim());
+    if(typeof correct==='string'&&isNaN(Number(correct))){
+      const idx=opts.findIndex(x=>normalize(x)===normalize(correct));
+      correct=idx>=0?idx:0;
+    }
+    correct=Number(correct)||0;
+    if(correct<0||correct>=opts.length) correct=0;
+    return {q:String(q).trim(),options:opts,correct};
+  }
+  function parseImport(text){
+    text=String(text||'').trim();
+    if(!text) return [];
+    if(text.startsWith('[')||text.startsWith('{')){
+      try{
+        let data=JSON.parse(text);
+        if(!Array.isArray(data)) data=data.questions||data.items||[];
+        return data.map(normalizeQ).filter(Boolean);
+      }catch(e){ toast('JSON غير صحيح'); return []; }
+    }
+    const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    const qa2=[], qFull=[];
+    lines.forEach(line=>{
+      const sep=line.includes('|')?'|':(line.includes(';')?';':',');
+      const parts=line.split(sep).map(s=>s.trim()).filter(Boolean);
+      if(parts.length===2){ qa2.push({q:parts[0],a:parts[1]}); }
+      else if(parts.length>=6){
+        let correct=parseInt(toLatinDigits(parts[5]),10);
+        if(!isNaN(correct)&&correct>=1&&correct<=4) correct-=1;
+        if(isNaN(correct)||correct<0||correct>3) correct=0;
+        qFull.push({q:parts[0],options:parts.slice(1,5),correct});
+      }
+    });
+    const pool=qa2.map(x=>x.a);
+    qa2.forEach(item=>{
+      let d=pool.filter(a=>a!==item.a);
+      d=d.sort(()=>Math.random()-0.5).slice(0,3);
+      while(d.length<3) d.push('—');
+      const options=[item.a,...d].sort(()=>Math.random()-0.5);
+      qFull.push({q:item.q,options,correct:options.indexOf(item.a)});
+    });
+    return qFull;
+  }
+
+  // ============ GUESS ============
+  function startGuess(){
+    if(!pendingSecret.value){ toast('اختر سراً أولاً (🎲 أو 📚)'); return; }
+    const type = pendingSecret.type;
+    let minVal=null, maxVal=null;
+    if(type==='number'){
+      const sNum = Number(toLatinDigits(pendingSecret.value).replace(/[^\d.\-]/g,''));
+      if(isNaN(sNum)){ toast('رقم غير صالح'); return; }
+      const minRaw=$('#g-min').value.trim(), maxRaw=$('#g-max').value.trim();
+      minVal = minRaw!==''?Number(toLatinDigits(minRaw)):null;
+      maxVal = maxRaw!==''?Number(toLatinDigits(maxRaw)):null;
+    }
+    const hintVal = pendingSecret.hint || $('#g-hint').value.trim();
+    state.mode='guess';
+    state.guess = {
+      active:true, type,
+      secret: type==='number'?toLatinDigits(pendingSecret.value).replace(/[^\d.\-]/g,''):pendingSecret.value,
+      hint: hintVal,
+      min:minVal, max:maxVal, lowBound:null, highBound:null,
+      guesses:[], solved:false
+    };
+    clearPendingSecret();
+    const sec=parseInt($('#guess-sec').value,10)||60;
+    startCountdown(sec,()=>{ speak('انتهى الوقت!'); toast('⏱️ انتهى'); });
+    beep('click');
+    speak(type==='number'?'خمّنوا الرقم':'خمّنوا الكلمة');
+    toast('🚀 بدأت اللعبة — السر مخفي');
+  }
+  function processGuess(nameRaw, rawVal){
+    const g=state.guess;
+    if(!g.active||g.solved) return;
+    const name=String(nameRaw||'مشاهد').replace(/^@+/,'').trim()||'مشاهد';
+    const value=toLatinDigits(rawVal).trim();
+    if(!value) return;
+    if(g.type==='number'){
+      const numStr=value.replace(/[^\d.\-]/g,''); if(!numStr) return;
+      const n=Number(numStr); if(isNaN(n)) return;
+      const s=Number(toLatinDigits(g.secret).replace(/[^\d.\-]/g,''));
+      let result;
+      if(n===s){ result='correct'; g.solved=true; }
+      else if(n<s){ result='higher'; g.lowBound=g.lowBound===null?n:Math.max(g.lowBound,n); }
+      else { result='lower'; g.highBound=g.highBound===null?n:Math.min(g.highBound,n); }
+      g.guesses.unshift({name,value:String(n),result});
+    } else {
+      const ok=normalize(value)===normalize(g.secret);
+      const exact=wordExactCount(value,g.secret);
+      if(ok) g.solved=true;
+      g.guesses.unshift({name,value,result:ok?'correct':'near',exact});
+    }
+    if(g.solved){
+      stopTimerInterval(); state.timer.running=false;
+      awardPoint(name, state.roundConfig.pointsPerWin);
+      state.fx++; beep('ok'); playApplause();
+      speak(`مبروك ${name}! الإجابة: ${g.secret}`);
+    } else beep('click');
+    commit();
+  }
+  function revealGuess(){
+    const g=state.guess;
+    if(!g.active){ toast('لا لعبة نشطة'); return; }
+    stopTimerInterval(); state.timer.running=false; g.solved=true;
+    state.fx++; beep('ok'); playApplause();
+    speak('الإجابة: '+g.secret); commit();
+  }
+  function resetGuess(){
+    stopTimerInterval(); state.timer.running=false;
+    clearPendingSecret();
+    state.guess={active:false,type:'word',secret:'',hint:'',
+      min:null,max:null,lowBound:null,highBound:null,guesses:[],solved:false};
+    if(state.mode==='guess') state.mode='idle';
+    commit();
+  }
+  function generateRandomSecret(){
+    if(pendingGuessType==='word'){
+      const w=WORD_BANK[Math.floor(Math.random()*WORD_BANK.length)];
+      setPendingSecret(w, '', 'word');
+      toast('🎲 كلمة عشوائية');
+    } else {
+      const min=parseInt($('#g-min').value)||1;
+      const max=parseInt($('#g-max').value)||100;
+      const n=Math.floor(Math.random()*(max-min+1))+min;
+      setPendingSecret(String(n), '', 'number');
+      toast(`🎲 رقم بين ${min} و ${max}`);
+    }
+  }
+
+  // ============ SECRETS LIBRARY ============
+  function addSecretToLibrary(){
+    const val=$('#lib-value').value.trim();
+    if(!val){ toast('اكتب السر'); return; }
+    const hint=$('#lib-hint').value.trim();
+    const type = /^\d+(\.\d+)?$/.test(val) ? 'number' : 'word';
+    state.secretsLibrary.unshift({type, value:val, hint});
+    $('#lib-value').value=''; $('#lib-hint').value='';
+    commit(); toast('✅ أُضيف للمكتبة');
+  }
+  function importSecrets(text){
+    let count=0;
+    String(text||'').split(/\r?\n/).forEach(line=>{
+      line=line.trim(); if(!line) return;
+      const parts=line.split('|').map(s=>s.trim()).filter(Boolean);
+      if(!parts.length) return;
+      const val=parts[0];
+      const type = /^\d+(\.\d+)?$/.test(val) ? 'number' : 'word';
+      state.secretsLibrary.push({type, value:val, hint:parts[1]||''});
+      count++;
+    });
+    if(count){ commit(); toast(`✅ استوردت ${count} سر`); }
+  }
+  function useSecretFromLibrary(idx){
+    const s=state.secretsLibrary[idx]; if(!s) return;
+    pendingGuessType=s.type;
+    $$('.gtype').forEach(b=>b.classList.toggle('active',b.dataset.gtype===s.type));
+    $('#g-range-box').classList.toggle('hidden',s.type!=='number');
+    setPendingSecret(s.value, s.hint, s.type);
+    if(s.hint) $('#g-hint').value = s.hint;
+    toast('✅ اخترت السر — اضغط ابدأ');
+  }
+  function randomFromLibrary(){
+    if(!state.secretsLibrary.length){ toast('المكتبة فارغة'); return; }
+    const s = state.secretsLibrary[Math.floor(Math.random()*state.secretsLibrary.length)];
+    useSecretFromLibrary(state.secretsLibrary.indexOf(s));
+  }
+  function revealSecretBriefly(){
+    if(!pendingSecret.value){ toast('لم يُحدد بعد'); return; }
+    const badge=$('#secret-badge-text');
+    const original=badge.textContent;
+    badge.textContent=`👁️ ${pendingSecret.value}${pendingSecret.hint?' • '+pendingSecret.hint:''}`;
+    badge.style.color='#fbbf24';
+    toast('👁️ يظهر 3 ثوانٍ فقط');
+    setTimeout(()=>{ badge.textContent=original; badge.style.color=''; },3000);
+  }
+
+  // ============ HONOR ============
+  function showManualWinner(name, msg){
+    const n=String(name||'').trim(); if(!n){ toast('اكتب الاسم'); return; }
+    state.mode='podium';
+    state.celebration={ type:'winner', name:n, msg:String(msg||'').trim() };
+    state.fx++; beep('ok'); playApplause();
+    speak(`مبروك للفائز ${n}${msg?'، '+msg:''}`);
+    commit();
+    if(celebrationTimer) clearTimeout(celebrationTimer);
+    celebrationTimer=setTimeout(()=>{
+      if(state.mode==='podium'){ state.celebration=null; commit(); }
+    },8000);
+  }
+  function showSupporter(name, msg){
+    const n=String(name||'').trim(); if(!n){ toast('اكتب الاسم'); return; }
+    state.prevMode = state.mode==='supporter' ? 'idle' : state.mode;
+    state.mode='supporter';
+    state.supporter={ name:n, msg:String(msg||'').trim() };
+    state.fx++; beep('ok'); playApplause();
+    speak(`شكراً للداعم ${n}${msg?'، '+msg:''}`);
+    commit();
+    setTimeout(()=>{
+      if(state.mode==='supporter'){
+        state.mode=state.prevMode||'idle';
+        state.supporter=null;
+        commit();
+      }
+    },7000);
+  }
+  function returnFromSupporter(){
+    if(state.mode==='supporter'){
+      state.mode=state.prevMode||'idle';
+      state.supporter=null; commit();
+    }
+    if(state.mode==='podium' && state.celebration){
+      state.celebration=null; commit();
+    }
+  }
+
+  // ============ COMMENT ROUTER ============
+  function parseLetterToIndex(raw){
+    if(!raw) return null;
+    const s=String(raw).trim().toUpperCase();
+    if(s==='أ'||s==='ا'||s==='A'||s==='1') return 0;
+    if(s==='ب'||s==='B'||s==='2') return 1;
+    if(s==='ج'||s==='C'||s==='3') return 2;
+    if(s==='د'||s==='D'||s==='4') return 3;
+    const m=s.match(/[أابجدABCD1234]/);
+    return m?parseLetterToIndex(m[0]):null;
+  }
+  function handleIncomingComment(username, commentText){
+    const cleanUser=String(username||'').replace(/^@+/,'').trim();
+    if(!cleanUser||!commentText) return;
+    if(state.mode==='quiz'&&!state.reveal){
+      const idx=parseLetterToIndex(commentText);
+      if(idx!==null && !(cleanUser in state.qAnswers)){
+        if(!(cleanUser in state.scores)) state.scores[cleanUser]=0;
+        state.qAnswerOrder++;
+        state.qAnswers[cleanUser]={optionIdx:idx,order:state.qAnswerOrder};
+        commit();
+      }
+    } else if(state.mode==='guess'&&state.guess.active&&!state.guess.solved){
+      processGuess(cleanUser,commentText);
+    }
+  }
+
+  // ============ EVENTS ============
+  function bindEvents(){
+  const on = (sel, ev, fn) => { const el = $(sel); if(el) el.addEventListener(ev, fn); };
+    $$('.ptab').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        $$('.ptab').forEach(b=>b.classList.remove('active-tab'));
+        btn.classList.add('active-tab');
+        $$('.ppane').forEach(p=>p.classList.add('hidden'));
+        const pane=$('#pane-'+btn.dataset.tab);
+        if(pane) pane.classList.remove('hidden');
+      });
+    });
+
+    $('#sel-cat').addEventListener('change',(e)=>{
+      state.catIdx=Number(e.target.value)||0;
+      state.index=0; state.reveal=false; state.selected=null;
+      state.roundProgress=0; commit();
+    });
+    $('#sel-round').addEventListener('change',(e)=>{
+      state.roundIdx=Number(e.target.value)||0;
+      state.index=0; state.reveal=false; state.selected=null;
+      state.roundProgress=0; commit();
+    });
+    $('#sel-perround').addEventListener('change',(e)=>{
+      state.roundConfig.questionsPerRound = Number(e.target.value)||10;
+      updatePoolHint(); commit();
+    });
+    $('#pts-per-win').addEventListener('change',(e)=>{
+      state.roundConfig.pointsPerWin = Math.max(1, Number(e.target.value)||1);
+      commit();
+    });
+    $('#sel-source').addEventListener('change',(e)=>{
+      state.roundConfig.source = e.target.value;
+      updatePoolHint(); commit();
+    });
+    $('#chk-random').addEventListener('change',(e)=>{
+      state.roundConfig.random = e.target.checked;
+      updatePoolHint(); commit();
+    });
+
+    $('#stage').addEventListener('click',(e)=>{
+      if(IS_BROADCAST) return;
+      const el=e.target.closest('[data-opt]');
+      if(!el||state.mode!=='quiz'||state.reveal) return;
+      state.selected=Number(el.dataset.opt);
+      beep('click'); commit();
+    });
+
+    on('#btn-start-quiz', 'click',startQuiz);
+    on('#btn-reveal', 'click',revealAnswer);
+    on('#btn-next', 'click',nextQuestion);
+    on('#btn-podium', 'click',()=>{
+      stopTimerInterval(); state.timer.running=false;
+      state.mode='podium'; state.fx++; commit();
+      setTimeout(showWinnerCelebration, 500);
+    });
+    on('#btn-stop-all', 'click',()=>{ stopTimerInterval(); state.timer.running=false; commit(); });
+    on('#btn-timer', 'click',()=>{
+      if(state.mode!=='quiz'){ toast('ابدأ الجولة أولاً'); return; }
+      const sec=parseInt($('#quiz-sec').value,10)||25;
+      startCountdown(sec,()=>revealAnswer());
+    });
+
+    $$('.round-type-btn').forEach(btn=>{
+      btn.addEventListener('click',()=> setRoundType(btn.dataset.roundType));
+    });
+    on('#btn-end-round', 'click', endCurrentRound);
+    on('#btn-start-new-round', 'click', startNewRound);
+
+    $$('.qp-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const name=$('#qp-name').value.trim();
+        if(!name){ toast('اكتب اسم اللاعب'); return; }
+        const pts=Number(btn.dataset.pts)||1;
+        awardPoint(name, pts);
+        $('#qp-name').value='';
+        commit(); beep('ok');
+        toast(`+${pts} نقطة لـ @${name}`);
+      });
+    });
+
+    on('#btn-quick-winner', 'click',()=>{
+      const n=prompt('اسم الفائز:'); if(!n) return;
+      const m=prompt('رسالة (اختياري):')||'';
+      showManualWinner(n,m);
+    });
+    on('#btn-quick-supporter', 'click',()=>{
+      const n=prompt('اسم الداعم:'); if(!n) return;
+      const m=prompt('رسالة (اختياري):')||'';
+      showSupporter(n,m);
+    });
+
+    $('#chk-teams').addEventListener('change',(e)=>{
+      state.teams.enabled=e.target.checked; commit();
+    });
+    $$('.team-add-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const team=btn.dataset.team;
+        const inp = team==='blue'?$('#blue-add'):$('#red-add');
+        const name=inp.value.trim();
+        if(!name){ toast('اكتب اسم اللاعب'); return; }
+        const clean=name.replace(/^@+/,'');
+        const existing=findPlayerTeam(clean);
+        if(existing){ toast(`موجود في الفريق ${existing==='blue'?'الأزرق':'الأحمر'}`); return; }
+        state.teams[team].members.push(clean);
+        inp.value=''; commit();
+        toast(`أُضيف @${clean}`);
+      });
+    });
+    $('#blue-members').addEventListener('click',(e)=>{
+      const btn=e.target.closest('[data-team-rm]'); if(!btn) return;
+      state.teams[btn.dataset.team].members.splice(Number(btn.dataset.idx),1);
+      commit();
+    });
+    $('#red-members').addEventListener('click',(e)=>{
+      const btn=e.target.closest('[data-team-rm]'); if(!btn) return;
+      state.teams[btn.dataset.team].members.splice(Number(btn.dataset.idx),1);
+      commit();
+    });
+
+    on('#btn-honor-winner', 'click',()=>{
+      showManualWinner($('#honor-name').value, $('#honor-msg').value);
+    });
+    on('#btn-honor-supporter', 'click',()=>{
+      showSupporter($('#honor-name').value, $('#honor-msg').value);
+    });
+    on('#btn-honor-back', 'click',returnFromSupporter);
+
+    $('#btn-add-q').addEventListener('click',()=>{
+      const q=$('#nq-q').value.trim();
+      const opts=[0,1,2,3].map(i=>$('#nq-'+i).value.trim());
+      const correct=Number($('#nq-correct').value);
+      if(!q){ toast('اكتب السؤال'); return; }
+      if(opts.filter(Boolean).length<2){ toast('خياران على الأقل'); return; }
+      for(let i=0;i<4;i++) if(!opts[i]) opts[i]='—';
+      currentQuestions().push({q,options:opts,correct});
+      $('#nq-q').value=''; [0,1,2,3].forEach(i=>$('#nq-'+i).value='');
+      commit(); toast('✅ تمت الإضافة');
+    });
+    $('#btn-import').addEventListener('click',()=>{
+      const items=parseImport($('#import-text').value);
+      if(!items.length){ toast('لا أسئلة صالحة'); return; }
+      items.forEach(it=>currentQuestions().push(it));
+      $('#import-text').value='';
+      commit(); toast(`✅ استوردت ${items.length} سؤال`);
+    });
+    on('#import-file', 'change',(e)=>{
+      const file=e.target.files&&e.target.files[0]; if(!file) return;
+      const reader=new FileReader();
+      reader.onload=()=>{ $('#import-text').value=String(reader.result||''); toast('اضغط استيراد'); };
+      reader.readAsText(file,'utf-8');
+      e.target.value='';
+    });
+    on('#btn-clear-q', 'click',()=>{
+      const qs=currentQuestions();
+      if(!qs.length||!confirm('حذف أسئلة الجولة؟')) return;
+      qs.length=0; state.mode='idle'; state.index=0; commit();
+    });
+    $('#q-list').addEventListener('click',(e)=>{
+      const btn=e.target.closest('[data-act]'); if(!btn) return;
+      const i=Number(btn.dataset.i); const qs=currentQuestions();
+      if(btn.dataset.act==='del-q'){
+        qs.splice(i,1);
+        if(state.index>=qs.length) state.index=Math.max(0,qs.length-1);
+        if(!qs.length) state.mode='idle';
+        commit();
+      } else if(btn.dataset.act==='play-q'){
+        const selectedQ = qs[i];
+        if(!selectedQ) return;
+        state.roundQuestions = [selectedQ];
+        state.mode='quiz'; state.index=0; state.selected=null; state.reveal=false;
+        state.winnerBanner=''; state.qAnswers={}; state.qAnswerOrder=0;
+        const sec=parseInt($('#quiz-sec').value,10)||25;
+        startCountdown(sec,()=>revealAnswer());
+      }
+    });
+
+    $$('.gtype').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        pendingGuessType=btn.dataset.gtype;
+        $$('.gtype').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        $('#g-range-box').classList.toggle('hidden',pendingGuessType!=='number');
+      });
+    });
+    $('#g-random-word').addEventListener('click',()=>{ pendingGuessType='word'; $$('.gtype').forEach(b=>b.classList.toggle('active',b.dataset.gtype==='word')); $('#g-range-box').classList.add('hidden'); generateRandomSecret(); });
+    $('#g-random-num').addEventListener('click',()=>{ pendingGuessType='number'; $$('.gtype').forEach(b=>b.classList.toggle('active',b.dataset.gtype==='number')); $('#g-range-box').classList.remove('hidden'); generateRandomSecret(); });
+    $('#btn-start-guess').addEventListener('click',startGuess);
+    on('#btn-guess-timer', 'click',()=>{
+      if(state.mode!=='guess'||!state.guess.active){ toast('ابدأ التخمين'); return; }
+      const sec=parseInt($('#guess-sec').value,10)||60;
+      startCountdown(sec,()=>{ speak('انتهى الوقت'); toast('⏱️ انتهى'); });
+    });
+    $('#btn-add-guess').addEventListener('click',()=>{
+      const val=$('#g-value').value.trim(); if(!val){ toast('اكتب التخمين'); return; }
+      processGuess($('#g-name').value.trim()||'مشاهد',val);
+      $('#g-value').value='';
+    });
+    $('#g-value').addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); $('#btn-add-guess').click(); } });
+    on('#btn-reveal-guess', 'click',revealGuess);
+    on('#btn-reset-guess', 'click',resetGuess);
+
+    $('#secret-reveal').addEventListener('click', revealSecretBriefly);
+    $('#g-from-lib').addEventListener('click', randomFromLibrary);
+    updateSecretBadge();
+
+    on('#btn-lib-add', 'click',addSecretToLibrary);
+    on('#lib-value', 'keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); addSecretToLibrary(); } });
+    on('#btn-lib-import', 'click',()=>{
+      const text=$('#lib-import').value;
+      if(!text.trim()){ toast('الصق القائمة أولاً'); return; }
+      importSecrets(text); $('#lib-import').value='';
+    });
+    on('#btn-lib-clear', 'click',()=>{
+      if(!confirm('مسح كل المكتبة؟')) return;
+      state.secretsLibrary=[]; commit();
+    });
+    ($('#secrets-list')||{}).addEventListener('click',(e)=>{
+      const useBtn=e.target.closest('[data-lib-use]');
+      if(useBtn){ useSecretFromLibrary(Number(useBtn.dataset.libUse)); return; }
+      const delBtn=e.target.closest('[data-lib-del]');
+      if(delBtn){ state.secretsLibrary.splice(Number(delBtn.dataset.libDel),1); commit(); }
+    });
+
+    $('#btn-ws-conn').addEventListener('click',()=>{
+      const url=$('#ws-url').value.trim(); if(!url) return;
+      try{
+        if(liveSocket) liveSocket.close();
+        liveSocket=new WebSocket(url);
+        liveSocket.onopen=()=>{
+          $('#ws-badge').textContent='متصل ✅';
+          $('#ws-badge').className='text-[10px] font-black text-emerald-400';
+          toast('متصل ✅');
+        };
+        liveSocket.onmessage=(ev)=>{
+          try{
+            const p=JSON.parse(ev.data); const d=p.data||p;
+            if(!p.event||p.event==='chat'||p.event==='comment'){
+              handleIncomingComment(d.uniqueId||d.nickname||d.user, d.comment||d.text||d.message);
+            }
+          }catch(err){}
+        };
+        liveSocket.onerror=()=>{
+          $('#ws-badge').textContent='خطأ ❌';
+          $('#ws-badge').className='text-[10px] font-black text-rose-400';
+        };
+      }catch(e){ toast('تعذر الاتصال'); }
+    });
+    on('#btn-sim-send', 'click',()=>{
+      const u=$('#sim-user').value.trim()||'متابع';
+      const m=$('#sim-msg').value.trim(); if(!m) return;
+      handleIncomingComment(u,m); $('#sim-msg').value='';
+    });
+
+    $('#btn-reset-scores').addEventListener('click',()=>{
+      state.scores={}; state.teams.blue.score=0; state.teams.red.score=0;
+      commit(); toast('تم التصفير');
+    });
+
+    const openBroadcast=()=>{
+      const base=location.href.split('?')[0].split('#')[0];
+      broadcastWin=window.open(base+'?broadcast=1','hero_broadcast_916','width=540,height=960');
+      if(!broadcastWin){ toast('اسمح بالنوافذ المنبثقة'); return; }
+      setTimeout(publish,500); setTimeout(publish,1500);
+    };
+    const openPlayView=()=>{
+      const base=location.href.split('?')[0].split('#')[0];
+      window.open(base+'?view=play','hero_playview','width=540,height=960');
+      setTimeout(publish,500);
+    };
+    on('#btn-open-broadcast', 'click',openBroadcast);
+    on('#btn-open-broadcast-2', 'click',openBroadcast);
+    on('#btn-open-playview', 'click',openPlayView);
+    on('#btn-open-playview-2', 'click',openPlayView);
+    on('#btn-exit-broadcast', 'click',()=>{
+      if(IS_BROADCAST){ window.close(); return; }
+      document.body.classList.remove('broadcast-mode'); setTimeout(fitStage,60);
+    });
+    $('#btn-toggle-sfx').addEventListener('click',()=>{ state.settings.sfx=!state.settings.sfx; render(); });
+    $('#btn-toggle-voice').addEventListener('click',()=>{ state.settings.voice=!state.settings.voice; render(); });
+    ($('#chk-safe')||{}).addEventListener('change',(e)=>{ state.settings.showSafe=e.target.checked; publish(); renderStage(); });
+
+    $('#btn-applause').addEventListener('click',playApplause);
+    on('#btn-test-applause', 'click',playApplause);
+    on('#applause-file', 'change',(e)=>{
+      const f=e.target.files&&e.target.files[0]; if(!f) return;
+      if(customApplauseURL) URL.revokeObjectURL(customApplauseURL);
+      customApplauseURL=URL.createObjectURL(f);
+      toast('✅ تم تحميل التصفيق');
+    });
+
+    // Password
+    on('#btn-change-pass', 'click',()=>{
+      const oldP=$('#pass-old').value;
+      const newP=$('#pass-new').value;
+      if(oldP !== getPassword()){ toast('❌ كلمة المرور الحالية خاطئة'); return; }
+      if(newP.length < 4){ toast('❌ 4 أحرف على الأقل'); return; }
+      setPassword(newP);
+      $('#pass-old').value=''; $('#pass-new').value='';
+      toast('✅ تم تغيير كلمة المرور');
+    });
+    $('#btn-lock-now').addEventListener('click',()=>{
+      localStorage.removeItem(LS_AUTH);
+      location.reload();
+    });
+
+    on('#btn-export', 'click',()=>{
+      const blob=new Blob([JSON.stringify(currentQuestions(),null,2)],{type:'application/json;charset=utf-8'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='hero-games-questions.json'; a.click();
+    });
+    on('#btn-reset-all', 'click',()=>{
+      if(!confirm('استعادة الافتراضي؟')) return;
+      localStorage.removeItem(LS_CATS);
+      localStorage.removeItem(LS_SECRETS);
+      state.categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+      state.secretsLibrary=[];
+      state.catIdx=0; state.roundIdx=0; state.index=0; state.mode='idle';
+      state.scores={}; state.teams.blue.score=0; state.teams.red.score=0;
+      state.roundProgress=0; state.roundNumber=1; state.roundQuestions=[];
+      clearPendingSecret();
+      commit();
+    });
+    // ⭐ زر إضافة نقطة مباشرة للاعب المكتوب في الخانة السفلية
+    const btnQuickWinInput = $('#btn-quick-win-input');
+    if(btnQuickWinInput) btnQuickWinInput.addEventListener('click', () => {
+      const raw = $('#plib-input').value.trim();
+      if(!raw){ toast('اكتب اسم اللاعب أولاً'); return; }
+      const clean = raw.replace(/^@+/, '').slice(0, 20);
+      addPlayerToLibrary(clean);
+      givePointToPlayer(clean, state.roundConfig.pointsPerWin);
+      if(state.mode === 'quiz'){
+        state.winnerBanner = `🎉 الفائز: @${clean} (+${state.roundConfig.pointsPerWin})`;
+        renderStage();
+      }
+      $('#plib-input').value = '';
+    });
+    // ⭐ اللاعبون
+    $('#btn-plib-add').addEventListener('click', () => {
+      const name = $('#plib-input').value;
+      if(!name){ toast('اكتب الاسم'); return; }
+      if(addPlayerToLibrary(name)){
+        $('#plib-input').value = '';
+        toast('✅ أُضيف للاعبين');
+      } else {
+        toast('موجود مسبقاً');
+      }
+    });
+    $('#plib-input').addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); $('#btn-plib-add').click(); }
+    });
+    $('#btn-plib-clear').addEventListener('click', () => {
+      if(!confirm('حذف كل اللاعبين من القائمة؟')) return;
+      state.playersLibrary = [];
+      commit();
+    });
+    on('#plib-list', 'click', (e) => {
+      const ptsBtn = e.target.closest('[data-plib-pts]');
+      if(ptsBtn){ givePointToPlayer(ptsBtn.dataset.plibPts, 1); return; }
+      const delBtn = e.target.closest('[data-plib-del]');
+      if(delBtn){ removePlayerFromLibrary(delBtn.dataset.plibDel); }
+    });
+
+    // ⭐ أزرار التحكم السريعة أسفل شاشة اللعبة
+    const dockStart = $('#dock-start');
+    if(dockStart) dockStart.addEventListener('click', () => {
+      if(state.roundType === 'guess'){
+        if(pendingSecret.value) startGuess();
+        else { toast('اختر أو اكتب السر أولاً'); $('[data-tab="guess"]').click(); }
+      } else {
+        startQuiz();
+      }
+    });
+    const dockReveal = $('#dock-reveal');
+    if(dockReveal) dockReveal.addEventListener('click', () => {
+      if(state.mode === 'guess') revealGuess();
+      else revealAnswer();
+    });
+    const dockNext = $('#dock-next');
+    if(dockNext) dockNext.addEventListener('click', () => {
+      if(state.mode === 'guess') resetGuess();
+      else nextQuestion();
+    });
+    const dockPodium = $('#dock-podium');
+    if(dockPodium) dockPodium.addEventListener('click', () => { stopTimerInterval(); state.timer.running=false; state.mode='podium'; state.fx++; commit(); setTimeout(showWinnerCelebration, 500); });
+    const dockNewRound = $('#dock-new-round');
+    if(dockNewRound) dockNewRound.addEventListener('click', startNewRound);
+
+    const btnJumpGuess = $('#btn-jump-guess');
+    if(btnJumpGuess) btnJumpGuess.addEventListener('click', () => {
+      const gTab = $('[data-tab="guess"]');
+      if(gTab) gTab.click();
+    });
+
+    const btnSetManualSecret = $('#btn-set-manual-secret');
+    if(btnSetManualSecret) btnSetManualSecret.addEventListener('click', () => {
+      const raw = $('#g-manual-secret').value.trim();
+      if(!raw){ toast('اكتب الكلمة أو الرقم السري'); return; }
+      const isNum = /^\d+(\.\d+)?$/.test(toLatinDigits(raw));
+      pendingGuessType = isNum ? 'number' : 'word';
+      $$('.gtype').forEach(b=>b.classList.toggle('active', b.dataset.gtype===pendingGuessType));
+      $('#g-range-box').classList.toggle('hidden', pendingGuessType!=='number');
+      setPendingSecret(raw, $('#g-hint').value.trim(), pendingGuessType);
+      $('#g-manual-secret').value = '';
+      toast('✅ تم حفظ السر بنجاح');
+    });
+    const inpManualSecret = $('#g-manual-secret');
+    if(inpManualSecret) inpManualSecret.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){ e.preventDefault(); $('#btn-set-manual-secret').click(); }
+    });
+
+
+    // ⭐ أزرار العرض والتكبير والتصغير وإخفاء لوحة التحكم والمتصدرين نهاية الجولة
+    const syncStageZoomUI = () => {
+      const wrap = $('#stage-wrap');
+      const dock = $('#bottom-dock');
+      const isZoomStage = !!state.settings.zoomStage;
+      if(wrap){
+        wrap.classList.toggle('is-expanded', isZoomStage);
+      }
+      if(dock){
+        dock.style.maxHeight = isZoomStage ? '22vh' : '39vh';
+      }
+      const btnZStage = $('#btn-zoom-stage');
+      if(btnZStage){
+        btnZStage.textContent = isZoomStage ? '🖥️ تصغير الشاشة' : '🖥️ تكبير الشاشة';
+      }
+      const btnZQ = $('#btn-zoom-q');
+      if(btnZQ){
+        btnZQ.textContent = state.settings.zoomQuestion ? '🔍- تصغير السؤال' : '🔍+ تكبير السؤال';
+      }
+      const btnWQ = $('#btn-toggle-wide-q');
+      if(btnWQ){
+        btnWQ.classList.toggle('ring-2', !!state.settings.wideQuestion);
+        btnWQ.classList.toggle('ring-amber-300', !!state.settings.wideQuestion);
+      }
+      fitStage();
+      setTimeout(fitStage, 80);
+    };
+
+    on('#btn-toggle-wide-q', 'click', () => {
+      state.settings.wideQuestion = !state.settings.wideQuestion;
+      toast(state.settings.wideQuestion ? '↔️ المربع عرضي' : '↕️ المربع قياسي');
+      publish(); renderStage(); syncStageZoomUI();
+    });
+
+    on('#btn-zoom-q', 'click', () => {
+      state.settings.zoomQuestion = !state.settings.zoomQuestion;
+      toast(state.settings.zoomQuestion ? '🔍 تم تكبير مربع السؤال' : '🔍 تم تصغير مربع السؤال');
+      publish(); renderStage(); syncStageZoomUI();
+    });
+
+    on('#btn-zoom-stage', 'click', () => {
+      state.settings.zoomStage = !state.settings.zoomStage;
+      toast(state.settings.zoomStage ? '🖥️ تم تكبير شاشة العرض' : '🖥️ تم إعادة حجم الشاشة');
+      publish(); syncStageZoomUI();
+    });
+
+    on('#btn-toggle-dock', 'click', () => {
+      document.body.classList.add('dock-hidden');
+      toast('⬇️ تم إخفاء لوحة التحكم — اضغط الزر بالأسفل لإظهارها');
+      setTimeout(fitStage, 60);
+    });
+
+    on('#btn-restore-dock', 'click', () => {
+      document.body.classList.remove('dock-hidden');
+      setTimeout(fitStage, 60);
+    });
+
+    const chkEndLB = $('#chk-end-leaderboard');
+    if(chkEndLB){
+      chkEndLB.addEventListener('change', (e) => {
+        state.settings.showEndLeaderboard = !!e.target.checked;
+        toast(state.settings.showEndLeaderboard ? '🏆 سيتم إظهار لوحة المتصدرين نهاية كل جولة' : '🙈 تم إخفاء لوحة المتصدرين نهاية الجولة');
+        publish();
+      });
+    }
+    syncStageZoomUI();
+
+    window.addEventListener('resize',fitStage);
+  }
+
+  // ============ INIT ============
+  function initApp(){
+    state.categories = loadCats() || JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+    state.secretsLibrary = loadSecrets();
+    state.playersLibrary = loadPlayers();
+    state.allTimeScores = loadAllTime();
+    if(!IS_BROADCAST){
+      bindEvents();
+      // تشغيل السؤال الأول تلقائياً عند الفتح حتى تظهر الأسئلة فوراً
+      const initialPool = getRoundPool();
+      if(initialPool.length){
+        state.roundQuestions = initialPool.slice(0, state.roundConfig.questionsPerRound);
+        state.mode = 'quiz';
+        state.index = 0;
+        state.reveal = false;
+        state.selected = null;
+      }
+      render();
+      fitStage();
+      setTimeout(fitStage, 100);
+      setTimeout(fitStage, 350);
+      updatePoolHint();
+      updateSecretBadge();
+    } else {
+      // Broadcast: just render stage
+      renderStage();
+      fitStage();
+      setTimeout(fitStage,150);
+    }
+  }
+
+  // Lock screen setup
+  function setupLockScreen(){
+    const lockBtn=$('#lock-btn');
+    const lockPass=$('#lock-pass');
+    const lockErr=$('#lock-error');
+    const attempt=()=>{
+      const val = lockPass.value;
+      if(val === getPassword()){
+        try{ localStorage.setItem(LS_AUTH, '1'); }catch(e){}
+        document.body.classList.remove('locked');
+        $('#lock-screen').style.display = 'none';
+        // Audio unlock
+        if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+        if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+        toast('✅ مرحباً!');
+      } else {
+        lockErr.textContent = '❌ كلمة مرور خاطئة';
+        lockPass.value = '';
+        lockPass.focus();
+      }
+    };
+    lockBtn.addEventListener('click', attempt);
+    lockPass.addEventListener('keydown', (e)=>{ if(e.key === 'Enter'){ e.preventDefault(); attempt(); } });
+    setTimeout(()=>lockPass.focus(), 200);
+  }
+
+  function boot(){
+    if(IS_BROADCAST){
+      initApp();
+      return;
+    }
+    let authed = true;
+    try{ authed = localStorage.getItem(LS_AUTH) === '1'; }catch(e){}
+    if(authed){
+      initApp();
+    } else {
+      document.body.classList.add('locked');
+      initApp();  // init panel behind lock screen
+      document.body.classList.add('locked');
+      setupLockScreen();
+    }
+  }
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
