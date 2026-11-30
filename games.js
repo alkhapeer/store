@@ -1,7 +1,7 @@
 /* HERO Games data — auto-generated */
 window.HERO_GAMES = {
   "version": 1,
-  "updatedAt": "2026-11-30T16:01:40.712Z",
+  "updatedAt": "2026-11-30T16:26:18.587Z",
   "categories": [
     {
       "id": "sport",
@@ -107,7 +107,7 @@ window.HERO_GAMES = {
     {
       "id": "wordsgess",
       "title": "Gess the word",
-      "category": "puzzle",
+      "category": "",
       "developer": "",
       "description": "لعبة تخمين الكلمات",
       "emoji": "🎮",
