@@ -1,7 +1,7 @@
 /* HERO Games data — auto-generated */
 window.HERO_GAMES = {
   "version": 1,
-  "updatedAt": "2026-10-24T12:26:34.175Z",
+  "updatedAt": "2026-11-30T16:01:40.712Z",
   "categories": [
     {
       "id": "sport",
@@ -101,6 +101,24 @@ window.HERO_GAMES = {
       "size": "",
       "version": "",
       "url": "nabd.pro/nabd-al-tamayuz.html",
+      "badge": "hot",
+      "featured": true
+    },
+    {
+      "id": "wordsgess",
+      "title": "Gess the word",
+      "category": "puzzle",
+      "developer": "",
+      "description": "لعبة تخمين الكلمات",
+      "emoji": "🎮",
+      "image": "",
+      "c1": "#f59e0b",
+      "c2": "#fbbf24",
+      "rating": 4.5,
+      "players": "",
+      "size": "",
+      "version": "",
+      "url": "https://store.hero1.vip/wordsFinal.html",
       "badge": "hot",
       "featured": true
     }
