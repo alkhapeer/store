@@ -2,17 +2,17 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=5.0" />
   <title>HEROGAMES</title>
   <style>
     /* ==========================================================================
        إعادة الضبط والمتغيرات الأساسية للتصميم
        ========================================================================== */
     :root {
-      --bg-primary: #090d16;
+      --bg-primary: #070b14;
       --bg-secondary: #111827;
-      --bg-card: rgba(17, 24, 39, 0.88);
-      --border-subtle: rgba(255, 255, 255, 0.12);
+      --bg-card: rgba(17, 24, 39, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.14);
       --accent-primary: #f59e0b;      /* ذهبي مشرق للبث المباشر */
       --accent-primary-glow: rgba(245, 158, 11, 0.45);
       --accent-secondary: #38bdf8;    /* أزرق سماوي */
@@ -22,7 +22,6 @@
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --font-arabic: system-ui, -apple-system, "Segoe UI", Tahoma, "Geeza Pro", "Arabic Typesetting", Arial, sans-serif;
-      --font-brand: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     * {
@@ -34,141 +33,174 @@
 
     html, body {
       width: 100%;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100%;
+      overflow-x: hidden;
+      overflow-y: auto;
       background-color: var(--bg-primary);
       background-image:
-        radial-gradient(circle at 50% 15%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
-        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.14) 0%, transparent 50%),
-        linear-gradient(180deg, #070a12 0%, #0f172a 100%);
+        radial-gradient(circle at 50% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 50% 88%, rgba(245, 158, 11, 0.14) 0%, transparent 50%),
+        linear-gradient(180deg, #060911 0%, #0f172a 100%);
       color: var(--text-main);
       font-family: var(--font-arabic);
       user-select: none;
     }
 
     /* ==========================================================================
-       تخطيط الشاشة الرئيسية للبث المباشر (Single Screen)
+       شاشة اللعب الرئيسية للبث المباشر
        ========================================================================== */
     .live-stage {
       width: 100%;
-      height: 100dvh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: clamp(14px, 3vh, 32px) clamp(14px, 4vw, 32px);
+      padding: clamp(10px, 2vh, 20px) clamp(10px, 3vw, 24px) clamp(10px, 1.8vh, 18px);
+      gap: clamp(8px, 1.5vh, 16px);
       position: relative;
     }
 
-    /* شريط العنوان العلوي */
-    .brand-header {
+    /* ==========================================================================
+       شريط المعلومات العلوي المدمج (عداد الجولة + عداد الثواني + الصوت)
+       ========================================================================== */
+    .top-hud {
       width: 100%;
-      text-align: center;
-      padding-top: clamp(2px, 1vh, 8px);
+      max-width: 780px;
       display: flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       gap: 6px;
-    }
-
-    .promo-subtitle {
-      font-size: clamp(1.05rem, 2.7vw, 1.6rem);
-      font-weight: 800;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1.5px solid rgba(56, 189, 248, 0.4);
-      padding: 5px 20px;
-      border-radius: 999px;
-      letter-spacing: 0.01em;
-      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.35);
-    }
-
-    .brand-title {
-      font-family: var(--font-brand);
-      font-size: clamp(2.3rem, 7.2vw, 4.9rem);
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: clamp(1rem, 3.6vw, 1.25rem);
       font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      background: linear-gradient(135deg, #ffffff 10%, #fde68a 50%, #f59e0b 95%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 24px var(--accent-primary-glow));
-      line-height: 1.05;
+    }
+
+    .round-badge {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
       direction: ltr;
     }
 
-    /* منطقة اللعب المركزية (الكلمة + المربعات + التلميح + دائرة الحروف) */
+    .timer-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-family: monospace, var(--font-arabic);
+      font-size: clamp(1.15rem, 4.2vw, 1.45rem);
+      cursor: pointer;
+      direction: ltr;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .timer-btn.paused {
+      background: rgba(148, 163, 184, 0.15);
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #cbd5e1;
+    }
+
+    .timer-btn:active {
+      transform: scale(0.94);
+    }
+
+    .sound-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 0 12px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ==========================================================================
+       منطقة اللعب المركزية (المربعات + التلميح + دائرة الحروف)
+       ========================================================================== */
     .game-center {
       width: 100%;
-      max-width: 820px;
+      max-width: 880px;
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(8px, 1.8vh, 18px);
-      margin: auto 0;
+      gap: clamp(10px, 2vh, 20px);
     }
 
-    /* حاوية مربعات الحروف */
     .word-board {
       display: flex;
-      flex-direction: row; /* في وضع RTL يبدأ من اليمين تلقائياً */
+      flex-direction: row;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
-      gap: clamp(6px, 1.5vw, 14px);
-      padding: clamp(4px, 1vh, 12px);
-      min-height: clamp(64px, 9.5vh, 98px);
+      gap: clamp(8px, 2.2vw, 16px);
+      padding: clamp(4px, 1vh, 10px);
+      min-height: clamp(76px, 11vh, 110px);
       width: 100%;
     }
 
     .letter-box {
-      width: clamp(46px, 9.5vw, 76px);
-      height: clamp(54px, 11vw, 86px);
-      border-radius: 15px;
+      width: clamp(58px, 14.5vw, 88px);
+      height: clamp(66px, 16.5vw, 100px);
+      border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.75rem, 4.5vw, 3rem);
-      font-weight: 800;
+      font-size: clamp(2.2rem, 7.5vw, 3.5rem);
+      font-weight: 900;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease;
     }
 
-    /* الحرف الأول الظاهر تلقائياً */
     .letter-box.first-letter {
       background: linear-gradient(145deg, #f59e0b, #d97706);
-      color: #090d16;
+      color: #070b14;
       border: 3px solid #fef3c7;
-      box-shadow: 0 8px 25px var(--accent-primary-glow);
+      box-shadow: 0 8px 26px var(--accent-primary-glow);
     }
 
-    /* المربعات الفارغة لبقية الحروف */
     .letter-box.hidden-letter {
-      background: rgba(30, 41, 59, 0.88);
-      border: 3px solid rgba(148, 163, 184, 0.45);
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.3);
+      background: rgba(30, 41, 59, 0.9);
+      border: 3px solid rgba(148, 163, 184, 0.48);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.35);
       color: transparent;
     }
 
-    /* المربعات عند معاينة الحروف المسحوبة حياً */
     .letter-box.preview-letter {
-      background: rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.26);
       border: 3px solid #38bdf8;
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.48);
       transform: translateY(-3px);
     }
 
-    /* المربعات عند كشف الكلمة كاملة بعد الإجابة الصحيحة */
     .letter-box.revealed-letter {
       background: linear-gradient(145deg, #10b981, #059669);
       color: #ffffff;
       border: 3px solid #a7f3d0;
-      box-shadow: 0 8px 26px var(--accent-success-glow);
+      box-shadow: 0 10px 28px var(--accent-success-glow);
       transform: scale(1.06);
     }
 
-    /* تأثير اهتزاز عند الإجابة الخاطئة */
     @keyframes shakeBoard {
       0%, 100% { transform: translateX(0); }
       20% { transform: translateX(-10px); }
@@ -184,107 +216,168 @@
     /* بطاقة التلميح */
     .hint-box {
       width: 100%;
-      max-width: 720px;
+      max-width: 800px;
       background: var(--bg-card);
-      border: 1.5px solid rgba(56, 189, 248, 0.38);
-      border-radius: 16px;
-      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2.5vw, 24px);
+      border: 2.5px solid rgba(56, 189, 248, 0.48);
+      border-radius: 20px;
+      padding: clamp(12px, 2vh, 18px) clamp(16px, 3.5vw, 28px);
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       backdrop-filter: blur(8px);
     }
 
     .hint-text {
-      font-size: clamp(1.2rem, 3.1vw, 1.9rem);
-      font-weight: 700;
-      color: #f1f5f9;
-      line-height: 1.4;
+      font-size: clamp(1.5rem, 5.4vw, 2.3rem);
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.42;
     }
 
     .hint-label {
       color: var(--accent-secondary);
-      font-weight: 800;
+      font-weight: 900;
       margin-left: 6px;
     }
 
-    /* معاينة الكلمة المتكونة أثناء السحب */
-    .swipe-preview-pill {
+    /* منطقة الحالة: معاينة السحب أو رسالة الخطأ أو بطاقة الفائدة الذهنية الثابتة */
+    .status-zone {
+      width: 100%;
+      max-width: 780px;
       min-height: 36px;
-      padding: 4px 22px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1.5px solid rgba(245, 158, 11, 0.5);
-      color: #fde68a;
-      font-size: clamp(1.25rem, 3.2vw, 1.75rem);
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      display: inline-flex;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      opacity: 0;
-      transform: scale(0.92);
-      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .swipe-preview-pill {
+      padding: 4px 22px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: clamp(1.35rem, 4.8vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      display: none;
+      align-items: center;
+      justify-content: center;
     }
 
     .swipe-preview-pill.active {
-      opacity: 1;
-      transform: scale(1);
+      display: inline-flex;
     }
 
-    /* رسالة حالة الإجابة (صحيحة / غير صحيحة) */
-    .feedback-banner {
-      min-height: 36px;
+    .error-banner {
+      display: none;
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 800;
+      padding: 6px 20px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .error-banner.visible {
+      display: inline-flex;
+    }
+
+    /* بطاقة الفائدة الذهنية الثابتة بعد الحل */
+    .benefit-card {
+      display: none;
+      width: 100%;
+      background: linear-gradient(145deg, rgba(6, 78, 59, 0.95), rgba(15, 23, 42, 0.97));
+      border: 2.5px solid rgba(16, 185, 129, 0.8);
+      border-radius: 20px;
+      padding: clamp(14px, 2.2vh, 20px) clamp(16px, 3vw, 24px);
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.35);
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      animation: popInCard 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .benefit-card.visible {
+      display: flex;
+    }
+
+    @keyframes popInCard {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .benefit-header-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.05rem, 2.5vw, 1.4rem);
-      font-weight: 800;
-      padding: 4px 18px;
-      border-radius: 12px;
-      opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .feedback-banner.visible {
-      opacity: 1;
-      transform: translateY(0);
+    .benefit-success-tag {
+      background: #10b981;
+      color: #052e16;
+      font-weight: 900;
+      font-size: clamp(1rem, 3.4vw, 1.2rem);
+      padding: 3px 14px;
+      border-radius: 999px;
     }
 
-    .feedback-banner.success {
-      background: rgba(16, 185, 129, 0.2);
+    .benefit-title {
+      font-size: clamp(1.15rem, 4vw, 1.45rem);
+      font-weight: 900;
       color: #6ee7b7;
-      border: 1.5px solid rgba(16, 185, 129, 0.5);
     }
 
-    .feedback-banner.error {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-      border: 1.5px solid rgba(239, 68, 68, 0.5);
+    .benefit-desc {
+      font-size: clamp(1.05rem, 3.7vw, 1.32rem);
+      font-weight: 700;
+      color: #ecfdf5;
+      line-height: 1.45;
+    }
+
+    .btn-continue-now {
+      margin-top: 4px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 2px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 10px 28px;
+      font-family: var(--font-arabic);
+      font-size: clamp(1.1rem, 3.8vw, 1.3rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-continue-now:active {
+      transform: scale(0.95);
     }
 
     /* ==========================================================================
-       دائرة الحروف التفاعلية (Wheel) وأزرار التحكم السريعة
+       دائرة الحروف التفاعلية (Wheel)
        ========================================================================== */
     .wheel-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(10px, 1.6vh, 16px);
       width: 100%;
     }
 
     .letter-wheel {
       position: relative;
-      width: clamp(225px, 34vh, 295px);
-      height: clamp(225px, 34vh, 295px);
+      width: clamp(285px, 78vw, 365px);
+      height: clamp(285px, 78vw, 365px);
       border-radius: 50%;
-      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.94) 0%, rgba(15, 23, 42, 0.98) 100%);
-      border: 3px solid rgba(245, 158, 11, 0.42);
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.99) 100%);
+      border: 4px solid rgba(245, 158, 11, 0.55);
       box-shadow:
-        0 14px 36px rgba(0, 0, 0, 0.55),
-        inset 0 0 28px rgba(56, 189, 248, 0.14);
+        0 16px 40px rgba(0, 0, 0, 0.6),
+        inset 0 0 32px rgba(56, 189, 248, 0.18);
       touch-action: none;
       user-select: none;
     }
@@ -300,7 +393,7 @@
 
     .wheel-line {
       stroke: #f59e0b;
-      stroke-width: 9;
+      stroke-width: 11;
       stroke-linecap: round;
       stroke-linejoin: round;
       fill: none;
@@ -309,55 +402,84 @@
 
     .wheel-node {
       position: absolute;
-      width: clamp(50px, 7.6vh, 64px);
-      height: clamp(50px, 7.6vh, 64px);
+      width: clamp(62px, 17vw, 80px);
+      height: clamp(62px, 17vw, 80px);
       border-radius: 50%;
       transform: translate(-50%, -50%);
       background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 2.5px solid rgba(226, 232, 240, 0.38);
+      border: 3px solid rgba(226, 232, 240, 0.48);
       color: #f8fafc;
-      font-size: clamp(1.45rem, 3.4vh, 2rem);
+      font-size: clamp(1.95rem, 6.2vw, 2.55rem);
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 2;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
       transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .wheel-node.selected {
       background: linear-gradient(145deg, #f59e0b, #d97706);
-      color: #090d16;
+      color: #070b14;
       border-color: #fef3c7;
       transform: translate(-50%, -50%) scale(1.16);
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.85);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.88);
     }
 
-    .wheel-actions {
+    /* ==========================================================================
+       شريط التحكم السفلي المدمج للمضيف
+       ========================================================================== */
+    .host-dock {
+      width: 100%;
+      max-width: 820px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 7px;
       flex-wrap: wrap;
+      padding: 6px 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      backdrop-filter: blur(6px);
+    }
+
+    .category-select {
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(30, 41, 59, 0.94);
+      color: #fde68a;
+      font-family: var(--font-arabic);
+      font-size: clamp(0.84rem, 2.5vw, 0.96rem);
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .category-select option {
+      background: #0f172a;
+      color: #f8fafc;
     }
 
     .btn-action {
-      height: clamp(42px, 5.6vh, 48px);
-      padding: 0 16px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       background: rgba(30, 41, 59, 0.88);
-      color: #f1f5f9;
+      color: #e2e8f0;
       font-family: var(--font-arabic);
-      font-size: clamp(0.95rem, 2.2vw, 1.12rem);
-      font-weight: 800;
+      font-size: clamp(0.84rem, 2.5vw, 0.96rem);
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
@@ -370,18 +492,153 @@
       transform: scale(0.95);
     }
 
+    .btn-add-cat {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
     .btn-shuffle {
       border-color: rgba(56, 189, 248, 0.45);
       color: #7dd3fc;
     }
 
     /* ==========================================================================
-       نافذة إدارة القاموس والاستيراد (Modal)
+       شاشة نهاية الجولة الاحتفالية (Celebration Overlay + Confetti)
+       ========================================================================== */
+    .celebration-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 20, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1200;
+      overflow: hidden;
+    }
+
+    .celebration-overlay.open {
+      display: flex;
+    }
+
+    .confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .celebration-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 620px;
+      background: linear-gradient(155deg, rgba(17, 24, 39, 0.96), rgba(30, 41, 59, 0.96));
+      border: 3px solid #f59e0b;
+      border-radius: 28px;
+      padding: clamp(24px, 5vw, 40px) clamp(18px, 4vw, 32px);
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(245, 158, 11, 0.35), 0 0 80px rgba(56, 189, 248, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: popInCard 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .trophy-icon {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.3), rgba(245, 158, 11, 0.08));
+      border: 2.5px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.55);
+    }
+
+    .celebration-title {
+      font-size: clamp(1.75rem, 6vw, 2.5rem);
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.25;
+    }
+
+    .celebration-thanks {
+      font-size: clamp(1.2rem, 4.4vw, 1.65rem);
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.5;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      padding: 12px 18px;
+      border-radius: 16px;
+    }
+
+    .celebration-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .stat-value {
+      font-size: clamp(1.3rem, 4.5vw, 1.75rem);
+      font-weight: 900;
+      color: #34d399;
+      direction: ltr;
+    }
+
+    .btn-restart-round {
+      margin-top: 8px;
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 24px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #070b14;
+      font-family: var(--font-arabic);
+      font-size: clamp(1.2rem, 4.2vw, 1.45rem);
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.5);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-restart-round:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       النوافذ المنبثقة (إدارة القاموس + إضافة قسم جديد)
        ========================================================================== */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 18, 0.85);
+      background: rgba(3, 7, 18, 0.88);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -397,19 +654,19 @@
 
     .modal-card {
       width: 100%;
-      max-width: 680px;
+      max-width: 700px;
       max-height: 90dvh;
       background: #111827;
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
       border-radius: 20px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
     }
 
     .modal-header {
-      padding: 18px 22px;
+      padding: 16px 22px;
       background: #0f172a;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
@@ -418,7 +675,7 @@
     }
 
     .modal-header h2 {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
       color: var(--accent-primary);
     }
@@ -441,25 +698,25 @@
     }
 
     .modal-body {
-      padding: 20px 22px;
+      padding: 18px 22px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .section-box {
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .section-title {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: #f8fafc;
       display: flex;
@@ -467,11 +724,35 @@
       align-items: center;
     }
 
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .text-input, .modal-select {
+      width: 100%;
+      background: #070b14;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-family: var(--font-arabic);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .text-input:focus, .modal-select:focus {
+      border-color: var(--accent-secondary);
+    }
+
     .format-guide {
       font-size: 0.85rem;
       color: var(--text-muted);
-      line-height: 1.6;
-      background: rgba(0, 0, 0, 0.3);
+      line-height: 1.65;
+      background: rgba(0, 0, 0, 0.35);
       padding: 10px 12px;
       border-radius: 10px;
     }
@@ -479,7 +760,7 @@
     .format-guide code {
       color: #fde68a;
       font-family: monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       direction: ltr;
       display: inline-block;
     }
@@ -495,15 +776,14 @@
       background: #1e293b;
       color: #38bdf8;
       border: 1.5px dashed rgba(56, 189, 248, 0.5);
-      padding: 10px 16px;
+      padding: 8px 14px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: background 0.2s ease;
     }
 
     .file-label:hover {
@@ -512,8 +792,8 @@
 
     .import-textarea {
       width: 100%;
-      min-height: 115px;
-      background: #090d16;
+      min-height: 110px;
+      background: #070b14;
       border: 1.5px solid rgba(148, 163, 184, 0.3);
       border-radius: 12px;
       padding: 12px;
@@ -532,22 +812,17 @@
     .modal-actions-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
     .btn-sm {
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: 10px;
       border: none;
       font-family: var(--font-arabic);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
-      transition: filter 0.15s ease;
-    }
-
-    .btn-sm:hover {
-      filter: brightness(1.1);
     }
 
     .btn-append {
@@ -557,7 +832,12 @@
 
     .btn-replace {
       background: #f59e0b;
-      color: #090d16;
+      color: #070b14;
+    }
+
+    .btn-export {
+      background: #38bdf8;
+      color: #070b14;
     }
 
     .btn-reset {
@@ -568,7 +848,7 @@
     }
 
     .import-status {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       padding: 8px 12px;
       border-radius: 8px;
@@ -591,9 +871,8 @@
       border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
-    /* قائمة الكلمات الحالية */
     .word-list-container {
-      max-height: 210px;
+      max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -602,7 +881,7 @@
     }
 
     .word-item-row {
-      background: rgba(30, 41, 59, 0.65);
+      background: rgba(30, 41, 59, 0.7);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 10px;
       padding: 8px 12px;
@@ -610,13 +889,19 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .word-item-info {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
+    }
+
+    .word-item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .word-item-word {
@@ -624,9 +909,18 @@
       color: var(--accent-primary);
     }
 
+    .word-item-cat {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
     .word-item-hint {
       color: #cbd5e1;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .btn-del-word {
@@ -639,11 +933,6 @@
       cursor: pointer;
     }
 
-    .btn-del-word:hover {
-      background: rgba(239, 68, 68, 0.25);
-    }
-
-    /* شريط تأكيد إعادة الضبط المدمج داخل النافذة */
     .reset-confirm-bar {
       display: none;
       background: rgba(239, 68, 68, 0.15);
@@ -653,7 +942,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: #fecaca;
     }
 
@@ -661,16 +950,15 @@
       display: flex;
     }
 
-    /* تحسينات للشاشات العمودية الضيقة (TikTok Mobile 9:16) */
     @media (max-width: 480px) {
       .letter-wheel {
-        width: clamp(205px, 31vh, 255px);
-        height: clamp(205px, 31vh, 255px);
+        width: clamp(272px, 78vw, 325px);
+        height: clamp(272px, 78vw, 325px);
       }
       .wheel-node {
-        width: 48px;
-        height: 48px;
-        font-size: 1.4rem;
+        width: 58px;
+        height: 58px;
+        font-size: 1.9rem;
       }
     }
   </style>
@@ -681,15 +969,22 @@
        شاشة اللعبة الرئيسية للبث المباشر
        ======================================================================== -->
   <main class="live-stage">
-    <!-- العنوان العلوي مع عبارة متجر هواوي -->
-    <header class="brand-header">
-      <div class="promo-subtitle">ابحث في متجر هواوي عن لعبة</div>
-      <h1 class="brand-title">HEROGAMES</h1>
+    <!-- شريط المعلومات العلوي: عداد الجولة + عداد الثواني التفاعلي + الصوت -->
+    <header class="top-hud" aria-label="معلومات الجولة">
+      <div id="roundBadge" class="hud-pill round-badge" title="الكلمة الحالية من إجمالي الجولة">1 / 20</div>
+
+      <button type="button" id="timerBtn" class="hud-pill timer-btn" title="اضغط لتشغيل أو إيقاف عداد الثواني">
+        00:00
+      </button>
+
+      <button type="button" id="soundToggleBtn" class="hud-pill sound-btn" aria-label="تبديل المؤثرات الصوتية" title="تبديل الصوت">
+        🔊
+      </button>
     </header>
 
-    <!-- منطقة اللعب الرئيسية في منتصف الشاشة -->
+    <!-- منطقة اللعب المركزية -->
     <section class="game-center" aria-label="منطقة تخمين الكلمة">
-      <!-- مربعات الكلمة (الحرف الأول ظاهر + مربعات فارغة لبقية الحروف) -->
+      <!-- مربعات الكلمة -->
       <div id="wordBoard" class="word-board" aria-live="polite"></div>
 
       <!-- تلميح الكلمة -->
@@ -700,31 +995,97 @@
         </p>
       </div>
 
-      <!-- معاينة حية للكلمة المتكونة أثناء سحب الحروف -->
-      <div id="swipePreview" class="swipe-preview-pill" aria-live="polite"></div>
+      <!-- منطقة الحالة: معاينة السحب الحية أو رسالة الخطأ أو بطاقة الفائدة الذهنية الثابتة -->
+      <div class="status-zone">
+        <div id="swipePreview" class="swipe-preview-pill" aria-live="polite"></div>
 
-      <!-- رسالة التحقق (صحيحة / غير صحيحة) -->
-      <div id="feedbackBanner" class="feedback-banner" role="status" aria-live="assertive"></div>
+        <div id="errorBanner" class="error-banner" role="status" aria-live="assertive"></div>
 
-      <!-- دائرة الحروف التفاعلية وأزرار التحكم السريعة -->
+        <div id="benefitCard" class="benefit-card" role="status" aria-live="polite">
+          <div class="benefit-header-row">
+            <span class="benefit-success-tag">إجابة صحيحة!</span>
+            <span id="benefitTitle" class="benefit-title">تمرين ذهني</span>
+          </div>
+          <p id="benefitDesc" class="benefit-desc"></p>
+          <button type="button" id="continueNowBtn" class="btn-continue-now">متابعة</button>
+        </div>
+      </div>
+
+      <!-- دائرة الحروف التفاعلية -->
       <div class="wheel-stage">
         <div id="letterWheel" class="letter-wheel" aria-label="دائرة توصيل الحروف">
           <svg id="wheelSvg" class="wheel-svg">
             <polyline id="wheelPolyline" class="wheel-line" points=""></polyline>
           </svg>
         </div>
-
-        <div class="wheel-actions">
-          <button type="button" id="shuffleBtn" class="btn-action btn-shuffle">خلط الحروف</button>
-          <button type="button" id="nextBtn" class="btn-action">التالي</button>
-          <button type="button" id="openDictBtn" class="btn-action">
-            <span>الضبط</span>
-            <span id="dictBadgeCount">(0)</span>
-          </button>
-        </div>
       </div>
     </section>
+
+    <!-- شريط التحكم السفلي المدمج للمضيف -->
+    <footer class="host-dock" aria-label="أدوات المضيف">
+      <select id="categorySelect" class="category-select" aria-label="اختيار القسم الذهني"></select>
+      <button type="button" id="openAddCatBtn" class="btn-action btn-add-cat">+ قسم</button>
+      <button type="button" id="shuffleBtn" class="btn-action btn-shuffle">خلط</button>
+      <button type="button" id="nextBtn" class="btn-action">التالي</button>
+      <button type="button" id="openDictBtn" class="btn-action">
+        <span>القاموس</span>
+        <span id="dictBadgeCount">(0)</span>
+      </button>
+    </footer>
   </main>
+
+  <!-- ========================================================================
+       شاشة نهاية الجولة الاحتفالية (20 كلمة)
+       ======================================================================== -->
+  <div id="celebrationOverlay" class="celebration-overlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <div class="celebration-card">
+      <div class="trophy-icon" aria-hidden="true">🏆</div>
+      <h2 id="celebTitle" class="celebration-title">اكتملت الجولة بنجاح!</h2>
+      <p class="celebration-thanks">
+        أبدعتم يا أبطال! شكراً لكل من شارك وتفاعل في التعليقات 🌟
+      </p>
+      <div class="celebration-stats">
+        <div class="stat-box">
+          <span class="stat-label">الكلمات المحلولة</span>
+          <span id="statSolvedValue" class="stat-value">20 / 20</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">إجمالي وقت الجولة</span>
+          <span id="statTimeValue" class="stat-value">00:00</span>
+        </div>
+      </div>
+      <button type="button" id="restartRoundBtn" class="btn-restart-round">بدء جولة جديدة</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       نافذة إنشاء قسم جديد (Add Category Modal)
+       ======================================================================== -->
+  <div id="addCatModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="addCatTitle">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 id="addCatTitle">إضافة قسم ذهني أو ترفيهي جديد</h2>
+        <button type="button" id="closeAddCatBtn" class="btn-close-modal" aria-label="إغلاق">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-box">
+          <div>
+            <label for="newCatNameInput" class="field-label">اسم القسم الجديد</label>
+            <input type="text" id="newCatNameInput" class="text-input" placeholder="مثال: ألغاز سريعة، عواصم الدول، معلومات عامة..." />
+          </div>
+          <div>
+            <label for="newCatBenefitInput" class="field-label">الفائدة الذهنية التي تظهر بعد حل كل كلمة في هذا القسم</label>
+            <textarea id="newCatBenefitInput" class="import-textarea" style="min-height: 85px;" placeholder="مثال: ينشط سرعة الاسترجاع الذهني والربط المعرفي لدى المشاهدين."></textarea>
+          </div>
+          <div id="addCatStatus" class="import-status"></div>
+          <div class="modal-actions-row">
+            <button type="button" id="saveNewCatBtn" class="btn-sm btn-append" style="width: 100%; padding: 11px;">حفظ القسم</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================================
        نافذة إدارة القاموس والاستيراد (CSV / JSON / TXT)
@@ -732,22 +1093,26 @@
   <div id="dictModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <h2 id="modalTitle">إدارة القاموس واستيراد الكلمات</h2>
+        <h2 id="modalTitle">إدارة القاموس والاستيراد</h2>
         <button type="button" id="closeDictBtn" class="btn-close-modal" aria-label="إغلاق">&times;</button>
       </div>
 
       <div class="modal-body">
-        <!-- قسم الاستيراد -->
         <div class="section-box">
           <div class="section-title">
-            <span>استيراد كلمات وتلميحات جديدة</span>
+            <span>استيراد كلمات وتلميحات إلى قسم محدد</span>
+          </div>
+
+          <div>
+            <label for="importTargetCategory" class="field-label">اختر القسم الذي ستُضاف إليه الكلمات المستوردة:</label>
+            <select id="importTargetCategory" class="modal-select"></select>
           </div>
 
           <div class="format-guide">
-            <div><strong>الصيغ المدعومة (يجب توفر الكلمة والتلميح معًا):</strong></div>
-            <div>• <strong>CSV:</strong> <code>الكلمة,التلميح</code> (مثال: مدرسة,مكان يتعلم فيه الطلاب)</div>
-            <div>• <strong>TXT:</strong> <code>الكلمة|التلميح</code> (مثال: سيارة|وسيلة نقل لها أربع عجلات)</div>
-            <div>• <strong>JSON:</strong> <code>[{"word":"مكتبة","hint":"مكان توجد فيه الكتب"}]</code></div>
+            <div><strong>لا حاجة لكتابة اسم القسم داخل الملف! الصيغ المدعومة:</strong></div>
+            <div>• <strong>CSV:</strong> <code>الكلمة,التلميح</code></div>
+            <div>• <strong>TXT:</strong> <code>الكلمة|التلميح</code></div>
+            <div>• <strong>JSON:</strong> <code>[{"word":"مدرسة","hint":"مكان يتعلم فيه الطلاب"}]</code></div>
           </div>
 
           <div class="file-upload-row">
@@ -761,18 +1126,18 @@
           <textarea
             id="importTextarea"
             class="import-textarea"
-            placeholder="أو الصق هنا قائمة الكلمات والتلميحات بأي صيغة (CSV أو TXT أو JSON)..."
+            placeholder="الصق هنا الكلمات والتلميحات بصيغة (الكلمة,التلميح)..."
           ></textarea>
 
           <div class="modal-actions-row">
-            <button type="button" id="appendImportBtn" class="btn-sm btn-append">إضافة للقاموس الحالي</button>
+            <button type="button" id="appendImportBtn" class="btn-sm btn-append">إضافة إلى القسم المختار</button>
             <button type="button" id="replaceImportBtn" class="btn-sm btn-replace">استبدال القاموس بالكامل</button>
+            <button type="button" id="exportDictBtn" class="btn-sm btn-export">تصدير CSV</button>
             <button type="button" id="askResetBtn" class="btn-sm btn-reset">إعادة ضبط الافتراضي</button>
           </div>
 
-          <!-- شريط تأكيد إعادة الضبط بدون استخدام confirm() -->
           <div id="resetConfirmBar" class="reset-confirm-bar">
-            <span>هل تريد استعادة القاموس الافتراضي وحذف الإضافات؟</span>
+            <span>هل تريد استعادة القاموس الذهني الافتراضي (80 كلمة)؟</span>
             <div style="display: flex; gap: 8px;">
               <button type="button" id="confirmResetBtn" class="btn-sm" style="background:#ef4444;color:#fff;padding:6px 12px;">نعم، أعد الضبط</button>
               <button type="button" id="cancelResetBtn" class="btn-sm" style="background:#334155;color:#fff;padding:6px 12px;">إلغاء</button>
@@ -782,7 +1147,6 @@
           <div id="importStatus" class="import-status"></div>
         </div>
 
-        <!-- قسم عرض الكلمات المحفوظة -->
         <div class="section-box">
           <div class="section-title">
             <span>الكلمات المحفوظة في القاموس (<span id="modalWordCount">0</span>)</span>
@@ -796,89 +1160,362 @@
   <script>
     /**
      * ============================================================================
-     * HEROGAMES - منطق اللعبة والقاموس والتحقق من الإجابات العربية
+     * HEROGAMES - محرك الجولات (20 كلمة) والتمارين الذهنية والمؤثرات الصوتية
      * ============================================================================
      */
 
-    const STORAGE_KEY = "herogames_dict_v3";
+    const STORAGE_DICT_KEY = "herogames_dict_v5";
+    const STORAGE_CATS_KEY = "herogames_cats_v5";
+    const MAX_ROUND_SIZE = 20;
 
-    // القاموس الافتراضي المبدئي (كلمات متنوعة وواضحة للبث المباشر)
+    // الأقسام الذهنية الأساسية وفوائدها
+    const DEFAULT_CATEGORIES = {
+      "الفص الجبهي": {
+        title: "تمرين الفص الجبهي (المنطق وسرعة البديهة)",
+        benefit: "يعزز الاستنتاج المنطقي، التخطيط الذهني، والمرونة المعرفية في ربط المعطيات."
+      },
+      "الفص الأيمن": {
+        title: "تمرين الفص الأيمن (الخيال والتصور البصري)",
+        benefit: "ينشط التصور البصري، الربط المجازي، والإبداع في تكوين الصور الذهنية."
+      },
+      "الذاكرة": {
+        title: "تمرين تقوية الذاكرة (الاسترجاع المعرفي)",
+        benefit: "يحفز الحُصين والذاكرة طويلة المدى على استدعاء المعلومات المخزنة بسرعة ودقة."
+      },
+      "المزاج الإيجابي": {
+        title: "تمرين المزاج الإيجابي (الطاقة والبهجة)",
+        benefit: "يحفز التركيز على المعاني الإيجابية والامتنان مما يرفع الطاقة الذهنية والمزاج."
+      },
+      "عام": {
+        title: "تمرين اللياقة الذهنية العامة",
+        benefit: "ينشط الانتباه البصري وسرعة معالجة الكلمات والربط اللغوي لدى الدماغ."
+      }
+    };
+
+    // قاموس افتراضي يضم 80 كلمة وتلميح (20 لكل قسم ذهني لتعمل جولات الـ 20 كاملة فورًا)
     const DEFAULT_DICTIONARY = [
-      { word: "مدرسة", hint: "مكان يتعلم فيه الطلاب" },
-      { word: "سيارة", hint: "وسيلة نقل لها أربع عجلات" },
-      { word: "مكتبة", hint: "مكان توجد فيه الكتب" },
-      { word: "مفتاح", hint: "يستخدم لفتح الأبواب" },
-      { word: "مستشفى", hint: "مكان يعالج فيه المرضى" },
-      { word: "طائرة", hint: "وسيلة سفر تحلق في السماء" },
-      { word: "هاتف", hint: "جهاز نستخدمه للاتصال والتواصل" },
-      { word: "ساعة", hint: "أداة نعرف بها الوقت" },
-      { word: "مظلة", hint: "تحمينا من المطر وأشعة الشمس" },
-      { word: "بوصلة", hint: "أداة تحدد الاتجاهات الأربعة" },
-      { word: "مجهر", hint: "جهاز يكبر الأشياء الدقيقة جدًا" },
-      { word: "تلسكوب", hint: "أداة لرصد النجوم والكواكب البعيدة" },
-      { word: "غواصة", hint: "مركبة تسير تحت أعماق البحار" },
-      { word: "قطار", hint: "وسيلة نقل تسير على قضبان حديدية" },
-      { word: "مطار", hint: "مكان تقلع وتهبط فيه الطائرات" },
-      { word: "ميناء", hint: "مكان ترسو فيه السفن والبواخر" },
-      { word: "صحراء", hint: "أرض واسعة تغطيها الرمال وقليلة الأمطار" },
-      { word: "جزيرة", hint: "أرض يحيط بها الماء من جميع الجهات" },
-      { word: "بركان", hint: "جبل تخرج منه الحمم المنصهرة" },
-      { word: "شلال", hint: "مياه تسقط من مكان مرتفع" },
-      { word: "نحلة", hint: "حشرة تصنع العسل" },
-      { word: "فراشة", hint: "حشرة جميلة ذات أجنحة ملونة" },
-      { word: "زرافة", hint: "حيوان يتميز برقبته الطويلة جدًا" },
-      { word: "بطريق", hint: "طائر لا يطير ويعيش في المناطق المتجمدة" },
-      { word: "تمساح", hint: "حيوان برمائي مفترس يعيش في الأنهار" },
-      { word: "قمر", hint: "جسم سماوي يضيء السماء ليلًا" },
-      { word: "شمس", hint: "نجم يمد الأرض بالضوء والحرارة" },
-      { word: "قلم", hint: "أداة نستخدمها للكتابة والرسم" },
-      { word: "مرآة", hint: "سطح زجاجي يعكس صورتك" },
-      { word: "ثلاجة", hint: "جهاز منزلي يحفظ الطعام باردًا" },
-      { word: "مصباح", hint: "أداة تنير الغرفة في الظلام" },
-      { word: "جسر", hint: "بناء يربط بين ضفتي نهر أو طريقين" },
-      { word: "قلعة", hint: "حصن قديم مبني للحماية والدفاع" },
-      { word: "خريطة", hint: "رسم يوضح مواقع البلدان والطرق" },
-      { word: "ممحاة", hint: "أداة تزيل آثار قلم الرصاص" },
-      { word: "حقيبة", hint: "نضع فيها الكتب أو الأغراض الشخصية" },
-      { word: "وسادة", hint: "نضع رأسنا عليها عند النوم" },
-      { word: "ملعقة", hint: "أداة نستخدمها لتناول الحساء والأرز" },
-      { word: "كاميرا", hint: "جهاز لالتقاط الصور وتسجيل الفيديو" },
-      { word: "سفينة", hint: "وسيلة نقل بحرية كبيرة" }
+      // 1. الفص الجبهي (20 كلمة)
+      { word: "بوصلة", hint: "أداة لا تتحرك من مكانها لكنها ترشدك لكل الاتجاهات", category: "الفص الجبهي" },
+      { word: "مفتاح", hint: "صغير الحجم لكنه يفتح ما يعجز عنه القوي", category: "الفص الجبهي" },
+      { word: "مرآة", hint: "ترى فيها كل شيء أمامها لكنها لا تملك عينين", category: "الفص الجبهي" },
+      { word: "ساعة", hint: "تمشي بلا قدمين وتخبرك بالحقيقة طوال اليوم", category: "الفص الجبهي" },
+      { word: "ميزان", hint: "يحكم بالعدل بين طرفين دون أن ينطق بكلمة", category: "الفص الجبهي" },
+      { word: "مظلة", hint: "نفتحها فقط عندما تبكي السماء أو تشتد الحرارة", category: "الفص الجبهي" },
+      { word: "جسر", hint: "يقف ثابتًا فوق الماء ليسمح للناس بالعبور", category: "الفص الجبهي" },
+      { word: "شمعة", hint: "تذيب نفسها لتمنح غيرها النور في الظلام", category: "الفص الجبهي" },
+      { word: "قفل", hint: "يحرس الباب بصمت ولا يأذن بالدخول إلا لصاحبه", category: "الفص الجبهي" },
+      { word: "خريطة", hint: "مدن بلا سكان وأنهار بلا ماء وطرق بلا سيارات", category: "الفص الجبهي" },
+      { word: "منبه", hint: "يصرخ في الصباح ليوقظك ثم يهدأ بلمسة واحدة", category: "الفص الجبهي" },
+      { word: "ممحاة", hint: "تضحي بنفسها شيئًا فشيئًا لتصحح أخطاء القلم", category: "الفص الجبهي" },
+      { word: "مقص", hint: "له أذنان وفم حاد يجمع الأشياء بفصلها", category: "الفص الجبهي" },
+      { word: "إبرة", hint: "تكسو الناس بالملابس وهي تبقى عارية", category: "الفص الجبهي" },
+      { word: "ظل", hint: "يتبعك في النور خطوة بخطوة ويختفي في الظلام", category: "الفص الجبهي" },
+      { word: "صدى", hint: "يرد عليك بنفس كلامك دون أن يراك أو يملك لسانًا", category: "الفص الجبهي" },
+      { word: "مغناطيس", hint: "يجذب الحديد بصمت دون أن يلمسه بيد", category: "الفص الجبهي" },
+      { word: "منارة", hint: "عين ساهرة على الشاطئ ترشد السفن في الليل", category: "الفص الجبهي" },
+      { word: "سلم", hint: "يصعد بك إلى الأعلى وهو ثابت في مكانه", category: "الفص الجبهي" },
+      { word: "لغز", hint: "يغلق عقلك بالغموض حتى تجد مفتاحه بالتفكير", category: "الفص الجبهي" },
+
+      // 2. الفص الأيمن (20 كلمة)
+      { word: "شلال", hint: "ستارة بيضاء من الماء تتساقط بصوت هادر بين الصخور", category: "الفص الأيمن" },
+      { word: "فراشة", hint: "زهرة طائرة بأجنحة ملونة تتنقل بخفة بين الورود", category: "الفص الأيمن" },
+      { word: "مصباح", hint: "شمس صغيرة معلقة في السقف تطرد العتمة", category: "الفص الأيمن" },
+      { word: "صحراء", hint: "بحر واسع من الأمواج الذهبية الرملية تحت شمس ساطعة", category: "الفص الأيمن" },
+      { word: "بركان", hint: "جبل صامت يخفي في قلبه نهرًا من النار المتوهجة", category: "الفص الأيمن" },
+      { word: "سحابة", hint: "قطن أبيض عملاق يسبح في زرقة السماء ويحمل المطر", category: "الفص الأيمن" },
+      { word: "نورس", hint: "طائر أبيض يرسم دوائر في السماء فوق أمواج البحر", category: "الفص الأيمن" },
+      { word: "شاطئ", hint: "الخط الذهبي الذي تعانق فيه أمواج البحر اليابسة", category: "الفص الأيمن" },
+      { word: "قمر", hint: "لؤلؤة فضية تضيء عباءة الليل السوداء", category: "الفص الأيمن" },
+      { word: "غابة", hint: "مدينة خضراء بناياتها من الأشجار وسكانها من الطيور", category: "الفص الأيمن" },
+      { word: "نجمة", hint: "ماسة صغيرة تتلألأ في السماء البعيدة ليلًا", category: "الفص الأيمن" },
+      { word: "واحة", hint: "لوحة خضراء من النخيل والماء وسط بحر من الرمال", category: "الفص الأيمن" },
+      { word: "شفق", hint: "لوحة برتقالية وحمراء يرسمها الغروب في الأفق", category: "الفص الأيمن" },
+      { word: "ندى", hint: "لآلئ مائية صغيرة تزين أوراق الشجر عند الفجر", category: "الفص الأيمن" },
+      { word: "ثلج", hint: "ريش أبيض بارد يتساقط من السماء ليكسو الجبال", category: "الفص الأيمن" },
+      { word: "قوس", hint: "جسر من سبعة ألوان زاهية يظهر بعد المطر", category: "الفص الأيمن" },
+      { word: "نهر", hint: "شريان أزرق متدفق يروي الأرض بالحياة", category: "الفص الأيمن" },
+      { word: "عصفور", hint: "مغرد صغير يعزف ألحان الصباح فوق الأغصان", category: "الفص الأيمن" },
+      { word: "زهرة", hint: "تحفة طبيعية تفوح بالعطر وتلون الحدائق", category: "الفص الأيمن" },
+      { word: "شمس", hint: "كرة ذهبية مشتعلة تمنح الأرض الدفء والضوء", category: "الفص الأيمن" },
+
+      // 3. تقوية الذاكرة (20 كلمة)
+      { word: "نحلة", hint: "حشرة ضرب الله بها المثل في النظام وإنتاج الشفاء", category: "الذاكرة" },
+      { word: "سفينة", hint: "وسيلة نقل قديمة ارتبط اسمها بالصحراء أو البحر", category: "الذاكرة" },
+      { word: "رمضان", hint: "شهر يرتبط بالفوانيس والاجتماع العائلي والصيام", category: "الذاكرة" },
+      { word: "تلسكوب", hint: "أداة اخترعها الإنسان لرصد النجوم والكواكب البعيدة", category: "الذاكرة" },
+      { word: "مجهر", hint: "جهاز علمي يكبر الكائنات الدقيقة التي لا تُرى بالعين", category: "الذاكرة" },
+      { word: "بطريق", hint: "طائر يرتدي زيًا أسود وأبيض ويعيش في القطب المتجمد", category: "الذاكرة" },
+      { word: "زرافة", hint: "أطول حيوان بري على وجه الأرض وتتميز برقبتها الطويلة", category: "الذاكرة" },
+      { word: "أخطبوط", hint: "كائن بحري ذكي يمتلك ثمانية أذرع وثلاثة قلوب", category: "الذاكرة" },
+      { word: "هدهد", hint: "طائر جميل له تاج من الريش وورد ذكره في قصة سليمان", category: "الذاكرة" },
+      { word: "جزيرة", hint: "بقعة من اليابسة يحيط بها الماء من جميع الجهات الأربع", category: "الذاكرة" },
+      { word: "غواصة", hint: "مركبة بحرية مصممة للعمل والسير تحت أعماق المحيطات", category: "الذاكرة" },
+      { word: "قلعة", hint: "حصن تاريخي منيع كان يُبنى فوق المرتفعات للدفاع", category: "الذاكرة" },
+      { word: "أهرامات", hint: "صروح حجرية عملاقة في مصر تعد من عجائب الدنيا القديمة", category: "الذاكرة" },
+      { word: "نخلة", hint: "شجرة مباركة شامخة تنتج التمر وتتحمل حرارة الصحراء", category: "الذاكرة" },
+      { word: "لؤلؤ", hint: "جوهرة طبيعية لامعة تتكون داخل صدفة المحار في البحر", category: "الذاكرة" },
+      { word: "ألماس", hint: "أصلب حجر كريم طبيعي ويتميز ببريقه الشديد", category: "الذاكرة" },
+      { word: "نعامة", hint: "أكبر طائر في العالم وهو سريع الجري ولا يستطيع الطيران", category: "الذاكرة" },
+      { word: "دولفين", hint: "ثديي بحري ذكي وصديق للإنسان يتواصل بالموجات الصوتية", category: "الذاكرة" },
+      { word: "قطار", hint: "وسيلة نقل اخترعت في القرن التاسع عشر وتسير على القضبان", category: "الذاكرة" },
+      { word: "مكتبة", hint: "صرح ثقافي يجمع الكتب والمخطوطات لحفظ المعرفة الإنسانية", category: "الذاكرة" },
+
+      // 4. المزاج الإيجابي (20 كلمة)
+      { word: "ابتسامة", hint: "أقصر طريق بين شخصين ولا تكلف شيئًا وتنشر البهجة", category: "المزاج الإيجابي" },
+      { word: "إنجاز", hint: "شعور الفخر الذي يغمرك بعد إتمام هدف صعب بنجاح", category: "المزاج الإيجابي" },
+      { word: "نسيم", hint: "هواء عليل منعش يلامس وجهك في صباح ربيعي هادئ", category: "المزاج الإيجابي" },
+      { word: "تفاؤل", hint: "رؤية النور في نهاية النفق والثقة بأن القادم أجمل", category: "المزاج الإيجابي" },
+      { word: "امتنان", hint: "تقدير النعم الصغيرة والكبيرة والشكر عليها بقلب مطمئن", category: "المزاج الإيجابي" },
+      { word: "سعادة", hint: "شعور داخلي بالرضا والبهجة يضيء تفاصيل اليوم", category: "المزاج الإيجابي" },
+      { word: "هدية", hint: "رمز بسيط يعبّر عن المحبة والتقدير ويسعد القلوب", category: "المزاج الإيجابي" },
+      { word: "صداقة", hint: "كنز إنساني يقوم على الوفاء والمشاركة في الفرح والضيق", category: "المزاج الإيجابي" },
+      { word: "طمأنينة", hint: "سكينة وهدوء يملأ القلب ويبعد القلق والتوتر", category: "المزاج الإيجابي" },
+      { word: "إلهام", hint: "فكرة مشرقة تلمع في الذهن وتدفعك للإبداع والعطاء", category: "المزاج الإيجابي" },
+      { word: "نجاح", hint: "ثمرة الإصرار والعمل المستمر لتحقيق الطموح", category: "المزاج الإيجابي" },
+      { word: "بهجة", hint: "سرور واضح يرتسم على الوجوه في لحظات الاحتفال", category: "المزاج الإيجابي" },
+      { word: "أمل", hint: "شعلة مضيئة في القلب تدفع الإنسان للمحاولة من جديد", category: "المزاج الإيجابي" },
+      { word: "عطاء", hint: "سخاء وكرم يمنح السعادة للمعطي قبل الآخذ", category: "المزاج الإيجابي" },
+      { word: "تعاون", hint: "تكاتف الأيدي معًا لتحويل العمل الصعب إلى سهل وممتع", category: "المزاج الإيجابي" },
+      { word: "سلام", hint: "وئام وهدوء يعم المكان ويريح النفوس", category: "المزاج الإيجابي" },
+      { word: "فرح", hint: "لحظة مشرقة تملأ القلب بالسرور والضحك", category: "المزاج الإيجابي" },
+      { word: "إبداع", hint: "ابتكار أفكار جميلة ومختلفة تضيف قيمة للحياة", category: "المزاج الإيجابي" },
+      { word: "تقدير", hint: "احترام جهود الآخرين والاعتراف بفضلهم بكلمة طيبة", category: "المزاج الإيجابي" },
+      { word: "حماس", hint: "طاقة متجددة وشغف يدفعك للانطلاق بكل حيوية", category: "المزاج الإيجابي" }
     ];
 
-    // حالة اللعبة
+    // ==========================================================================
+    // محرك المؤثرات الصوتية المدمج (Web Audio API بدون ملفات خارجية)
+    // ==========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+
+      // نغمة تصاعدية عند توصيل حرف في الدائرة
+      playNodeSelect(stepIndex) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+        const freq = scale[Math.min(stepIndex, scale.length - 1)];
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      }
+
+      // صوت نجاح حماسي عند حل الكلمة
+      playSuccess() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          const start = now + idx * 0.075;
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.22, start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.36);
+        });
+      }
+
+      // صوت تنبيه لطيف عند الإجابة الخاطئة
+      playWrong() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        [220, 185].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          const start = now + idx * 0.11;
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.2);
+        });
+      }
+
+      // صوت خلط الحروف
+      playShuffle() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        [440, 554.37, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const start = now + idx * 0.04;
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.1, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.1);
+        });
+      }
+
+      // لحن احتفالي مبهج عند إكمال الجولة بالكامل (20 كلمة)
+      playCelebrationFanfare() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const fanfare = [
+          { f: 523.25, t: 0.0, d: 0.14 },
+          { f: 523.25, t: 0.15, d: 0.14 },
+          { f: 523.25, t: 0.3, d: 0.14 },
+          { f: 659.25, t: 0.45, d: 0.28 },
+          { f: 587.33, t: 0.76, d: 0.18 },
+          { f: 659.25, t: 0.96, d: 0.18 },
+          { f: 783.99, t: 1.16, d: 0.35 },
+          { f: 1046.5, t: 1.54, d: 0.65 }
+        ];
+
+        fanfare.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          const start = now + n.t;
+          osc.frequency.setValueAtTime(n.f, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.25, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + n.d + 0.02);
+        });
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // ==========================================================================
+    // حالة اللعبة والجولات والعدادات
+    // ==========================================================================
     let dictionary = [];
-    let remainingPool = [];
+    let categoriesMap = {};
+    let selectedCategory = "الكل";
+
+    // حالة الجولة (20 كلمة للعشوائي أو للأقسام التي تملك 20+ كلمة)
+    let roundDeck = [];
+    let roundIndex = 0;
+    let roundSolvedCount = 0;
+    let roundTotalSeconds = 0;
     let currentEntry = null;
     let isRoundSolved = false;
-    let autoNextTimer = null;
 
-    // حالة دائرة الحروف التفاعلية
-    let wheelNodes = []; // [{ index, char, x, y, el }]
+    // حالة عداد الثواني التفاعلي
+    let wordSeconds = 0;
+    let timerRunning = true;
+    let timerInterval = null;
+
+    // حالة دائرة الحروف
+    let wheelNodes = [];
     let selectedIndices = [];
     let isDragging = false;
     let activePointerId = null;
 
     // عناصر الواجهة
+    const roundBadgeEl = document.getElementById("roundBadge");
+    const timerBtnEl = document.getElementById("timerBtn");
+    const soundToggleBtnEl = document.getElementById("soundToggleBtn");
+
     const wordBoardEl = document.getElementById("wordBoard");
     const hintDisplayEl = document.getElementById("hintDisplay");
     const swipePreviewEl = document.getElementById("swipePreview");
-    const feedbackBannerEl = document.getElementById("feedbackBanner");
+    const errorBannerEl = document.getElementById("errorBanner");
+    const benefitCardEl = document.getElementById("benefitCard");
+    const benefitTitleEl = document.getElementById("benefitTitle");
+    const benefitDescEl = document.getElementById("benefitDesc");
+    const continueNowBtnEl = document.getElementById("continueNowBtn");
+
     const letterWheelEl = document.getElementById("letterWheel");
     const wheelPolylineEl = document.getElementById("wheelPolyline");
+    const categorySelectEl = document.getElementById("categorySelect");
+    const openAddCatBtnEl = document.getElementById("openAddCatBtn");
     const shuffleBtnEl = document.getElementById("shuffleBtn");
     const nextBtnEl = document.getElementById("nextBtn");
+
+    // عناصر شاشة الاحتفال
+    const celebrationOverlayEl = document.getElementById("celebrationOverlay");
+    const confettiCanvasEl = document.getElementById("confettiCanvas");
+    const celebTitleEl = document.getElementById("celebTitle");
+    const statSolvedValueEl = document.getElementById("statSolvedValue");
+    const statTimeValueEl = document.getElementById("statTimeValue");
+    const restartRoundBtnEl = document.getElementById("restartRoundBtn");
+
+    // عناصر نافذة إضافة قسم
+    const addCatModalEl = document.getElementById("addCatModal");
+    const closeAddCatBtnEl = document.getElementById("closeAddCatBtn");
+    const newCatNameInputEl = document.getElementById("newCatNameInput");
+    const newCatBenefitInputEl = document.getElementById("newCatBenefitInput");
+    const addCatStatusEl = document.getElementById("addCatStatus");
+    const saveNewCatBtnEl = document.getElementById("saveNewCatBtn");
 
     // عناصر نافذة القاموس
     const openDictBtnEl = document.getElementById("openDictBtn");
     const dictBadgeCountEl = document.getElementById("dictBadgeCount");
     const dictModalEl = document.getElementById("dictModal");
     const closeDictBtnEl = document.getElementById("closeDictBtn");
+    const importTargetCategoryEl = document.getElementById("importTargetCategory");
     const fileInputEl = document.getElementById("fileInput");
     const fileNameLabelEl = document.getElementById("fileNameLabel");
     const importTextareaEl = document.getElementById("importTextarea");
     const appendImportBtnEl = document.getElementById("appendImportBtn");
     const replaceImportBtnEl = document.getElementById("replaceImportBtn");
+    const exportDictBtnEl = document.getElementById("exportDictBtn");
     const askResetBtnEl = document.getElementById("askResetBtn");
     const resetConfirmBarEl = document.getElementById("resetConfirmBar");
     const confirmResetBtnEl = document.getElementById("confirmResetBtn");
@@ -887,31 +1524,22 @@
     const modalWordCountEl = document.getElementById("modalWordCount");
     const wordListContainerEl = document.getElementById("wordListContainer");
 
-    /**
-     * ============================================================================
-     * دوال معالجة النصوص العربية وإدارة القاموس (LocalStorage)
-     * ============================================================================
-     */
-
-    /**
-     * تقسيم الكلمة إلى مصفوفة حروف عربية صافية مع تجاهل التشكيل والمسافات
-     */
+    // ==========================================================================
+    // دوال معالجة النصوص العربية
+    // ==========================================================================
     function getWordCharacters(word) {
       if (!word || typeof word !== "string") return [];
       const stripped = word
-        .replace(/[\u064B-\u065F\u0670\u0640]/g, "") // إزالة التشكيل والتطويل
-        .replace(/\s+/g, "") // إزالة المسافات
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/\s+/g, "")
         .trim();
       return Array.from(stripped);
     }
 
-    /**
-     * توحيد الحروف العربية عند المقارنة (أ/إ/آ -> ا، ى -> ي، ؤ -> و، ئ -> ي)
-     */
     function normalizeArabicForCompare(text) {
       if (!text || typeof text !== "string") return "";
       return text
-        .replace(/[\u064B-\u065F\u0670\u0640]/g, "") // إزالة التشكيل والتطويل
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
         .replace(/[أإآ]/g, "ا")
         .replace(/ى/g, "ي")
         .replace(/ؤ/g, "و")
@@ -920,71 +1548,183 @@
         .trim();
     }
 
-    /**
-     * تحميل القاموس من LocalStorage مع التحقق الصارم من سلامة البيانات
-     */
-    function loadDictionary() {
-      let loadedValid = [];
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==========================================================================
+    // إدارة عداد الثواني التفاعلي (00:00)
+    // ==========================================================================
+    function formatSeconds(sec) {
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function renderTimer() {
+      timerBtnEl.textContent = formatSeconds(wordSeconds);
+      if (timerRunning) {
+        timerBtnEl.classList.remove("paused");
+      } else {
+        timerBtnEl.classList.add("paused");
+      }
+    }
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerRunning && !isRoundSolved && !celebrationOverlayEl.classList.contains("open")) {
+          wordSeconds++;
+          roundTotalSeconds++;
+          renderTimer();
+        }
+      }, 1000);
+    }
+
+    function resetWordTimer() {
+      wordSeconds = 0;
+      timerRunning = true;
+      renderTimer();
+    }
+
+    // ==========================================================================
+    // تحميل وحفظ القاموس والأقسام في LocalStorage
+    // ==========================================================================
+    function loadStorage() {
+      // 1. تحميل الأقسام المخصصة
+      categoriesMap = {};
+      Object.keys(DEFAULT_CATEGORIES).forEach((key) => {
+        categoriesMap[key] = { ...DEFAULT_CATEGORIES[key] };
+      });
+
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            loadedValid = parsed.filter(
-              (item) =>
-                item &&
-                typeof item === "object" &&
-                typeof item.word === "string" &&
-                item.word.trim().length > 0 &&
-                typeof item.hint === "string" &&
-                item.hint.trim().length > 0
-            ).map((item) => ({
-              word: item.word.trim(),
-              hint: item.hint.trim()
-            }));
+        const rawCats = localStorage.getItem(STORAGE_CATS_KEY);
+        if (rawCats) {
+          const parsedCats = JSON.parse(rawCats);
+          if (parsedCats && typeof parsedCats === "object") {
+            Object.keys(parsedCats).forEach((catName) => {
+              if (catName.trim() && parsedCats[catName]) {
+                categoriesMap[catName.trim()] = {
+                  title: parsedCats[catName].title || `تمرين قسم: ${catName.trim()}`,
+                  benefit:
+                    parsedCats[catName].benefit ||
+                    "ينشط التركيز الذهني وسرعة الربط اللغوي واسترجاع المعلومات."
+                };
+              }
+            });
           }
         }
-      } catch (err) {
+      } catch (_) {}
+
+      // 2. تحميل القاموس
+      let loadedValid = [];
+      try {
+        const rawDict = localStorage.getItem(STORAGE_DICT_KEY);
+        if (rawDict) {
+          const parsedDict = JSON.parse(rawDict);
+          if (Array.isArray(parsedDict)) {
+            loadedValid = parsedDict
+              .filter(
+                (item) =>
+                  item &&
+                  typeof item === "object" &&
+                  typeof item.word === "string" &&
+                  item.word.trim().length > 0 &&
+                  typeof item.hint === "string" &&
+                  item.hint.trim().length > 0
+              )
+              .map((item) => {
+                const cat =
+                  typeof item.category === "string" && item.category.trim()
+                    ? item.category.trim()
+                    : "عام";
+                if (!categoriesMap[cat]) {
+                  categoriesMap[cat] = {
+                    title: `تمرين قسم: ${cat}`,
+                    benefit: "ينشط التركيز الذهني وسرعة الربط اللغوي واسترجاع المعلومات."
+                  };
+                }
+                return {
+                  word: item.word.trim(),
+                  hint: item.hint.trim(),
+                  category: cat
+                };
+              });
+          }
+        }
+      } catch (_) {
         loadedValid = [];
       }
 
       if (loadedValid.length > 0) {
         dictionary = loadedValid;
       } else {
-        dictionary = DEFAULT_DICTIONARY.map((item) => ({
-          word: item.word.trim(),
-          hint: item.hint.trim()
-        }));
-        saveDictionary();
+        dictionary = DEFAULT_DICTIONARY.map((item) => ({ ...item }));
+        saveStorage();
       }
 
-      remainingPool = [...dictionary];
+      syncCategoryDropdowns();
       updateDictionaryUI();
     }
 
-    /**
-     * حفظ القاموس في LocalStorage وتحديث واجهة القاموس
-     */
-    function saveDictionary() {
+    function saveStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(dictionary));
-      } catch (err) {
-        // تجاهل أخطاء مساحة التخزين إن وجدت
-      }
+        localStorage.setItem(STORAGE_DICT_KEY, JSON.stringify(dictionary));
+        localStorage.setItem(STORAGE_CATS_KEY, JSON.stringify(categoriesMap));
+      } catch (_) {}
+      syncCategoryDropdowns();
       updateDictionaryUI();
     }
 
-    /**
-     * تحديث عداد الكلمات وقائمة الكلمات داخل نافذة القاموس
-     */
+    function syncCategoryDropdowns() {
+      const catNames = Object.keys(categoriesMap);
+      const prevSelected = selectedCategory;
+      const prevImportTarget = importTargetCategoryEl.value || "عام";
+
+      // 1. قائمة اختيار القسم في الشريط السفلي
+      categorySelectEl.innerHTML = "";
+      const allOpt = document.createElement("option");
+      allOpt.value = "الكل";
+      allOpt.textContent = `الكل عشوائي (${dictionary.length})`;
+      categorySelectEl.appendChild(allOpt);
+
+      catNames.forEach((cat) => {
+        const count = dictionary.filter((item) => item.category === cat).length;
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = `${cat} (${count})`;
+        categorySelectEl.appendChild(opt);
+      });
+
+      if (prevSelected === "الكل" || categoriesMap[prevSelected]) {
+        categorySelectEl.value = prevSelected;
+      } else {
+        selectedCategory = "الكل";
+        categorySelectEl.value = "الكل";
+      }
+
+      // 2. قائمة القسم المستهدف داخل نافذة الاستيراد (الافتراضي: عام)
+      importTargetCategoryEl.innerHTML = "";
+      catNames.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        importTargetCategoryEl.appendChild(opt);
+      });
+      importTargetCategoryEl.value = categoriesMap[prevImportTarget] ? prevImportTarget : "عام";
+    }
+
     function updateDictionaryUI() {
       const count = dictionary.length;
-      if (dictBadgeCountEl) dictBadgeCountEl.textContent = `(${count})`;
-      if (modalWordCountEl) modalWordCountEl.textContent = String(count);
+      dictBadgeCountEl.textContent = `(${count})`;
+      modalWordCountEl.textContent = String(count);
 
-      if (!wordListContainerEl) return;
       wordListContainerEl.innerHTML = "";
-
       dictionary.forEach((entry, index) => {
         const row = document.createElement("div");
         row.className = "word-item-row";
@@ -992,15 +1732,25 @@
         const info = document.createElement("div");
         info.className = "word-item-info";
 
+        const topRow = document.createElement("div");
+        topRow.className = "word-item-top";
+
         const wEl = document.createElement("span");
         wEl.className = "word-item-word";
         wEl.textContent = entry.word;
+
+        const cEl = document.createElement("span");
+        cEl.className = "word-item-cat";
+        cEl.textContent = entry.category || "عام";
+
+        topRow.appendChild(wEl);
+        topRow.appendChild(cEl);
 
         const hEl = document.createElement("span");
         hEl.className = "word-item-hint";
         hEl.textContent = entry.hint;
 
-        info.appendChild(wEl);
+        info.appendChild(topRow);
         info.appendChild(hEl);
         row.appendChild(info);
 
@@ -1012,10 +1762,9 @@
           delBtn.addEventListener("click", () => {
             const removedWord = dictionary[index].word;
             dictionary.splice(index, 1);
-            remainingPool = remainingPool.filter((e) => e.word !== removedWord);
-            saveDictionary();
+            saveStorage();
             if (currentEntry && currentEntry.word === removedWord) {
-              startNewRound();
+              startNewRoundSession();
             }
           });
           row.appendChild(delBtn);
@@ -1025,48 +1774,153 @@
       });
     }
 
-    /**
-     * اختيار كلمة عشوائية مرتبطة بتلميحها دون تكرار سريع
-     */
-    function pickRandomEntry() {
-      if (dictionary.length === 0) {
-        dictionary = DEFAULT_DICTIONARY.map((item) => ({ ...item }));
-        saveDictionary();
+    // ==========================================================================
+    // إدارة نظام الجولات (20 كلمة للعشوائي / 20 للأقسام إذا تجاوزت 20)
+    // ==========================================================================
+    function buildRoundDeck() {
+      let sourceList = [];
+      if (selectedCategory === "الكل") {
+        sourceList = [...dictionary];
+      } else {
+        sourceList = dictionary.filter((item) => item.category === selectedCategory);
+        if (sourceList.length === 0) {
+          sourceList = [...dictionary];
+        }
       }
 
-      if (remainingPool.length === 0) {
-        remainingPool = [...dictionary];
-      }
-
-      let randomIndex = Math.floor(Math.random() * remainingPool.length);
-      // تجنب تكرار نفس الكلمة السابقة مباشرة إن توفر أكثر من كلمة
-      if (
-        remainingPool.length > 1 &&
-        currentEntry &&
-        remainingPool[randomIndex].word === currentEntry.word
-      ) {
-        randomIndex = (randomIndex + 1) % remainingPool.length;
-      }
-
-      const [chosen] = remainingPool.splice(randomIndex, 1);
-      return chosen;
+      const shuffled = shuffleArray(sourceList);
+      const limit = Math.min(MAX_ROUND_SIZE, shuffled.length);
+      return shuffled.slice(0, limit);
     }
 
-    /**
-     * خلط عناصر مصفوفة عشوائياً (Fisher-Yates)
-     */
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
+    function startNewRoundSession() {
+      stopConfetti();
+      celebrationOverlayEl.classList.remove("open");
+
+      roundDeck = buildRoundDeck();
+      roundIndex = 0;
+      roundSolvedCount = 0;
+      roundTotalSeconds = 0;
+
+      loadCurrentWordInRound();
     }
 
-    /**
-     * بناء دائرة الحروف وتوزيع الحروف حول المحيط بترتيب عشوائي
-     */
+    function loadCurrentWordInRound() {
+      if (roundDeck.length === 0) {
+        roundDeck = buildRoundDeck();
+        roundIndex = 0;
+      }
+
+      if (roundIndex >= roundDeck.length) {
+        triggerRoundCelebration();
+        return;
+      }
+
+      isRoundSolved = false;
+      currentEntry = roundDeck[roundIndex];
+
+      // تحديث عداد الجولة (مثلاً: 1 / 20)
+      roundBadgeEl.textContent = `${roundIndex + 1} / ${roundDeck.length}`;
+
+      // إعادة ضبط عداد الثواني للكلمة الجديدة
+      resetWordTimer();
+
+      renderWordBoxes(currentEntry.word, false, []);
+      hintDisplayEl.textContent = currentEntry.hint;
+
+      swipePreviewEl.classList.remove("active");
+      errorBannerEl.classList.remove("visible");
+      benefitCardEl.classList.remove("visible");
+
+      buildLetterWheel(currentEntry.word);
+    }
+
+    function advanceToNextInRound() {
+      roundIndex++;
+      if (roundIndex >= roundDeck.length) {
+        triggerRoundCelebration();
+      } else {
+        loadCurrentWordInRound();
+      }
+    }
+
+    // ==========================================================================
+    // الشاشة الاحتفالية الختامية + القصاصات الملونة (Confetti)
+    // ==========================================================================
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function triggerRoundCelebration() {
+      timerRunning = false;
+      renderTimer();
+
+      const total = roundDeck.length;
+      celebTitleEl.textContent =
+        selectedCategory === "الكل"
+          ? `اكتملت جولة الـ ${total} كلمة بنجاح!`
+          : `اكتملت جولة قسم (${selectedCategory}) بنجاح!`;
+
+      statSolvedValueEl.textContent = `${roundSolvedCount} / ${total}`;
+      statTimeValueEl.textContent = formatSeconds(roundTotalSeconds);
+
+      celebrationOverlayEl.classList.add("open");
+      sfx.playCelebrationFanfare();
+      startConfetti();
+    }
+
+    function startConfetti() {
+      const canvas = confettiCanvasEl;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#f59e0b", "#10b981", "#38bdf8", "#f43f5e", "#a855f7", "#fde047"];
+      confettiParticles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 6,
+        h: Math.random() * 6 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3.5 + 2,
+        speedX: (Math.random() - 0.5) * 2.5,
+        angle: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 8
+      }));
+
+      function renderFrame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach((p) => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > canvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimId = requestAnimationFrame(renderFrame);
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      renderFrame();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+    }
+
+    // ==========================================================================
+    // دائرة الحروف التفاعلية (Wheel)
+    // ==========================================================================
     function buildLetterWheel(word) {
       letterWheelEl.querySelectorAll(".wheel-node").forEach((node) => node.remove());
       wheelNodes = [];
@@ -1081,9 +1935,9 @@
       }
 
       const rect = letterWheelEl.getBoundingClientRect();
-      const wheelSize = rect.width > 50 ? rect.width : 250;
+      const wheelSize = rect.width > 50 ? rect.width : 285;
       const center = wheelSize / 2;
-      const nodeRadius = wheelSize <= 220 ? 24 : 30;
+      const nodeRadius = wheelSize <= 300 ? 29 : 37;
       const orbitRadius = center - nodeRadius - 12;
       const total = shuffled.length;
 
@@ -1110,9 +1964,6 @@
       });
     }
 
-    /**
-     * إعادة ضبط تحديد الحروف وخطوط الوصل في الدائرة
-     */
     function resetWheelSelection() {
       selectedIndices = [];
       isDragging = false;
@@ -1129,9 +1980,6 @@
       }
     }
 
-    /**
-     * تحديث خطوط الوصل والمعاينة الحية أثناء سحب المضيف
-     */
     function updateWheelVisuals(pointerX = null, pointerY = null) {
       const points = selectedIndices.map((idx) => `${wheelNodes[idx].x},${wheelNodes[idx].y}`);
       if (pointerX !== null && pointerY !== null && selectedIndices.length > 0) {
@@ -1143,6 +1991,7 @@
       const formedWord = formedChars.join("");
 
       if (formedWord.length > 0) {
+        errorBannerEl.classList.remove("visible");
         swipePreviewEl.textContent = formedWord;
         swipePreviewEl.classList.add("active");
       } else {
@@ -1155,13 +2004,10 @@
       }
     }
 
-    /**
-     * العثور على أقرب حرف لنقطة اللمس/المؤشر داخل الدائرة
-     */
     function findNodeAtPoint(localX, localY) {
       const rect = letterWheelEl.getBoundingClientRect();
-      const wheelSize = rect.width > 50 ? rect.width : 250;
-      const hitRadius = wheelSize <= 220 ? 30 : 36;
+      const wheelSize = rect.width > 50 ? rect.width : 285;
+      const hitRadius = wheelSize <= 300 ? 35 : 43;
       for (let i = 0; i < wheelNodes.length; i++) {
         const node = wheelNodes[i];
         const dx = localX - node.x;
@@ -1173,9 +2019,6 @@
       return null;
     }
 
-    /**
-     * معالجة دخول المؤشر على حرف (إضافة أو تراجع خطوة للخلف)
-     */
     function handleNodeHover(node) {
       if (!node) return;
       const lastPos = selectedIndices.length - 1;
@@ -1183,37 +2026,20 @@
       if (selectedIndices.length >= 2 && selectedIndices[lastPos - 1] === node.index) {
         const removedIdx = selectedIndices.pop();
         wheelNodes[removedIdx].el.classList.remove("selected");
+        sfx.playNodeSelect(Math.max(0, selectedIndices.length - 1));
         return;
       }
 
       if (!selectedIndices.includes(node.index)) {
         selectedIndices.push(node.index);
         node.el.classList.add("selected");
+        sfx.playNodeSelect(selectedIndices.length - 1);
       }
     }
 
-    /**
-     * بدء جولة جديدة وعرض الحرف الأول والمربعات الفارغة والتلميح ودائرة الحروف
-     */
-    function startNewRound() {
-      if (autoNextTimer) {
-        clearTimeout(autoNextTimer);
-        autoNextTimer = null;
-      }
-
-      isRoundSolved = false;
-      currentEntry = pickRandomEntry();
-
-      renderWordBoxes(currentEntry.word, false, []);
-      hintDisplayEl.textContent = currentEntry.hint;
-      clearFeedback();
-
-      buildLetterWheel(currentEntry.word);
-    }
-
-    /**
-     * رسم مربعات الحروف في منتصف الشاشة مع دعم المعاينة الحية
-     */
+    // ==========================================================================
+    // عرض المربعات والتحقق من الإجابة وتثبيت بطاقة الفائدة
+    // ==========================================================================
     function renderWordBoxes(word, revealAll, previewChars = []) {
       const chars = getWordCharacters(word);
       wordBoardEl.innerHTML = "";
@@ -1241,22 +2067,24 @@
       });
     }
 
-    /**
-     * عرض رسالة نجاح أو خطأ للمضيف
-     */
-    function showFeedback(message, type) {
-      feedbackBannerEl.textContent = message;
-      feedbackBannerEl.className = `feedback-banner visible ${type}`;
+    function showCognitiveBenefitCard(entry) {
+      const cat = entry.category || "عام";
+      const info = categoriesMap[cat] || {
+        title: `تمرين قسم: ${cat}`,
+        benefit: "ينشط التركيز الذهني وسرعة الربط اللغوي واسترجاع المعلومات."
+      };
+
+      benefitTitleEl.textContent = info.title;
+      benefitDescEl.textContent = info.benefit;
+
+      continueNowBtnEl.textContent =
+        roundIndex + 1 >= roundDeck.length ? "عرض نتيجة الجولة 🏆" : "متابعة";
+
+      swipePreviewEl.classList.remove("active");
+      errorBannerEl.classList.remove("visible");
+      benefitCardEl.classList.add("visible");
     }
 
-    function clearFeedback() {
-      feedbackBannerEl.textContent = "";
-      feedbackBannerEl.className = "feedback-banner";
-    }
-
-    /**
-     * التحقق من الكلمة المتكونة من دائرة الحروف عند رفع الإصبع أو الماوس
-     */
     function evaluateSwipedWord(rawGuess) {
       if (isRoundSolved || !currentEntry) return;
 
@@ -1269,14 +2097,19 @@
 
       if (normalizedGuess === normalizedTarget || compactGuess === compactTarget) {
         isRoundSolved = true;
-        renderWordBoxes(currentEntry.word, true, []);
-        showFeedback("إجابة صحيحة!", "success");
+        roundSolvedCount++;
 
-        autoNextTimer = setTimeout(() => {
-          startNewRound();
-        }, 1800);
+        // إيقاف عداد الثواني لحظة الحل لعرض الزمن المستغرق
+        timerRunning = false;
+        renderTimer();
+
+        sfx.playSuccess();
+        renderWordBoxes(currentEntry.word, true, []);
+        showCognitiveBenefitCard(currentEntry);
       } else {
-        showFeedback("إجابة غير صحيحة", "error");
+        sfx.playWrong();
+        errorBannerEl.textContent = "إجابة غير صحيحة";
+        errorBannerEl.classList.add("visible");
         wordBoardEl.classList.remove("shake");
         letterWheelEl.classList.remove("shake");
         void wordBoardEl.offsetWidth;
@@ -1285,12 +2118,9 @@
       }
     }
 
-    /**
-     * ============================================================================
-     * تحليل واستيراد الكلمات والتلميحات (CSV / JSON / TXT)
-     * ============================================================================
-     */
-
+    // ==========================================================================
+    // تحليل واستيراد الكلمات (بدون الحاجة لكتابة القسم في الملف)
+    // ==========================================================================
     function parseCSVLine(line) {
       const result = [];
       let current = "";
@@ -1346,9 +2176,7 @@
           });
 
           return { validPairs, rejectedCount };
-        } catch (e) {
-          // الانتقال للتحليل السطري كخيار احتياطي
-        }
+        } catch (_) {}
       }
 
       const lines = trimmed.split(/\r?\n/);
@@ -1361,13 +2189,13 @@
         let hint = "";
 
         if (cleanLine.includes("|")) {
-          const pipeIndex = cleanLine.indexOf("|");
-          word = cleanLine.slice(0, pipeIndex).trim();
-          hint = cleanLine.slice(pipeIndex + 1).trim();
+          const parts = cleanLine.split("|").map((p) => p.trim());
+          word = parts[0] || "";
+          hint = parts[1] || "";
         } else if (cleanLine.includes(",")) {
           const parts = parseCSVLine(cleanLine);
           word = (parts[0] || "").trim();
-          hint = parts.slice(1).join(",").trim();
+          hint = (parts[1] || "").trim();
         } else {
           rejectedCount++;
           return;
@@ -1399,6 +2227,7 @@
         return;
       }
 
+      const targetCategory = importTargetCategoryEl.value || "عام";
       const { validPairs, rejectedCount } = parseImportedContent(text);
 
       if (validPairs.length === 0) {
@@ -1425,7 +2254,8 @@
           existingSet.add(normKey);
           targetList.push({
             word: pair.word,
-            hint: pair.hint
+            hint: pair.hint,
+            category: targetCategory
           });
           addedCount++;
         }
@@ -1437,22 +2267,40 @@
       }
 
       dictionary = targetList;
-      saveDictionary();
-      remainingPool = [...dictionary];
+      saveStorage();
 
-      if (mode === "replace") {
-        startNewRound();
+      if (mode === "replace" || selectedCategory === targetCategory || selectedCategory === "الكل") {
+        startNewRoundSession();
       }
 
       importTextareaEl.value = "";
       fileInputEl.value = "";
       fileNameLabelEl.textContent = "لم يتم اختيار ملف";
 
-      let summary = `تمت إضافة ${addedCount} كلمة بنجاح.`;
-      if (duplicateCount > 0) summary += ` (تم تجاهل ${duplicateCount} مكررة)`;
-      if (rejectedCount > 0) summary += ` (تم رفض ${rejectedCount} غير مكتملة)`;
+      let summary = `تمت إضافة ${addedCount} كلمة إلى قسم (${targetCategory}) بنجاح.`;
+      if (duplicateCount > 0) summary += ` (تجاهل ${duplicateCount} مكررة)`;
+      if (rejectedCount > 0) summary += ` (رفض ${rejectedCount} غير مكتملة)`;
 
       showImportStatus(summary, "info");
+    }
+
+    function exportDictionaryCSV() {
+      const lines = ["الكلمة,التلميح"];
+      dictionary.forEach((item) => {
+        const w = item.word.includes(",") ? `"${item.word.replace(/"/g, '""')}"` : item.word;
+        const h = item.hint.includes(",") ? `"${item.hint.replace(/"/g, '""')}"` : item.hint;
+        lines.push(`${w},${h}`);
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "HEROGAMES_Dictionary.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     function showImportStatus(msg, type) {
@@ -1460,12 +2308,9 @@
       importStatusEl.className = `import-status show ${type}`;
     }
 
-    /**
-     * ============================================================================
-     * ربط الأحداث (Pointer Events لدائرة الحروف + أزرار التحكم + القاموس)
-     * ============================================================================
-     */
-
+    // ==========================================================================
+    // ربط الأحداث والتفاعلات
+    // ==========================================================================
     function getLocalWheelCoords(clientX, clientY) {
       const rect = letterWheelEl.getBoundingClientRect();
       return {
@@ -1529,16 +2374,98 @@
       if (currentEntry && !isRoundSolved) {
         buildLetterWheel(currentEntry.word);
       }
+      if (celebrationOverlayEl.classList.contains("open")) {
+        confettiCanvasEl.width = window.innerWidth;
+        confettiCanvasEl.height = window.innerHeight;
+      }
+    });
+
+    // تشغيل/إيقاف عداد الثواني بالضغط عليه
+    timerBtnEl.addEventListener("click", () => {
+      if (isRoundSolved) return;
+      timerRunning = !timerRunning;
+      renderTimer();
+    });
+
+    // كتم/تفعيل الصوت
+    soundToggleBtnEl.addEventListener("click", () => {
+      sfx.muted = !sfx.muted;
+      soundToggleBtnEl.textContent = sfx.muted ? "🔇" : "🔊";
+      if (!sfx.muted) {
+        sfx.playNodeSelect(4);
+      }
+    });
+
+    // تغيير القسم يبدأ جولة جديدة من 20 كلمة
+    categorySelectEl.addEventListener("change", (e) => {
+      selectedCategory = e.target.value;
+      startNewRoundSession();
     });
 
     shuffleBtnEl.addEventListener("click", () => {
       if (currentEntry && !isRoundSolved) {
+        sfx.playShuffle();
         buildLetterWheel(currentEntry.word);
       }
     });
 
-    nextBtnEl.addEventListener("click", startNewRound);
+    nextBtnEl.addEventListener("click", advanceToNextInRound);
+    continueNowBtnEl.addEventListener("click", advanceToNextInRound);
+    restartRoundBtnEl.addEventListener("click", startNewRoundSession);
 
+    // أحداث نافذة إضافة قسم جديد
+    openAddCatBtnEl.addEventListener("click", () => {
+      newCatNameInputEl.value = "";
+      newCatBenefitInputEl.value = "";
+      addCatStatusEl.classList.remove("show");
+      addCatModalEl.classList.add("open");
+      setTimeout(() => newCatNameInputEl.focus(), 50);
+    });
+
+    closeAddCatBtnEl.addEventListener("click", () => {
+      addCatModalEl.classList.remove("open");
+    });
+
+    addCatModalEl.addEventListener("click", (e) => {
+      if (e.target === addCatModalEl) {
+        addCatModalEl.classList.remove("open");
+      }
+    });
+
+    saveNewCatBtnEl.addEventListener("click", () => {
+      const name = newCatNameInputEl.value.trim();
+      const benefit = newCatBenefitInputEl.value.trim();
+
+      if (!name) {
+        addCatStatusEl.textContent = "يرجى كتابة اسم القسم أولًا.";
+        addCatStatusEl.className = "import-status show warn";
+        return;
+      }
+
+      if (name === "الكل") {
+        addCatStatusEl.textContent = "هذا الاسم محجوز، اختر اسمًا آخر.";
+        addCatStatusEl.className = "import-status show warn";
+        return;
+      }
+
+      categoriesMap[name] = {
+        title: `تمرين قسم: ${name}`,
+        benefit:
+          benefit || "ينشط التركيز الذهني وسرعة الربط اللغوي واسترجاع المعلومات."
+      };
+
+      saveStorage();
+      importTargetCategoryEl.value = name;
+
+      addCatStatusEl.textContent = `تم إنشاء قسم (${name}) بنجاح! يمكنك الآن استيراد الكلمات إليه.`;
+      addCatStatusEl.className = "import-status show info";
+
+      setTimeout(() => {
+        addCatModalEl.classList.remove("open");
+      }, 900);
+    });
+
+    // أحداث نافذة القاموس
     openDictBtnEl.addEventListener("click", () => {
       resetConfirmBarEl.classList.remove("show");
       importStatusEl.classList.remove("show");
@@ -1563,7 +2490,7 @@
       const reader = new FileReader();
       reader.onload = (event) => {
         importTextareaEl.value = event.target.result || "";
-        showImportStatus("تم تحميل محتوى الملف. اختر (إضافة للقاموس) أو (استبدال القاموس).", "info");
+        showImportStatus("تم تحميل محتوى الملف. اختر القسم ثم اضغط إضافة أو استبدال.", "info");
       };
       reader.onerror = () => {
         showImportStatus("حدث خطأ أثناء قراءة الملف.", "warn");
@@ -1573,6 +2500,7 @@
 
     appendImportBtnEl.addEventListener("click", () => processImport("append"));
     replaceImportBtnEl.addEventListener("click", () => processImport("replace"));
+    exportDictBtnEl.addEventListener("click", exportDictionaryCSV);
 
     askResetBtnEl.addEventListener("click", () => {
       resetConfirmBarEl.classList.add("show");
@@ -1583,22 +2511,25 @@
     });
 
     confirmResetBtnEl.addEventListener("click", () => {
-      dictionary = DEFAULT_DICTIONARY.map((item) => ({
-        word: item.word.trim(),
-        hint: item.hint.trim()
-      }));
-      remainingPool = [...dictionary];
-      saveDictionary();
+      categoriesMap = {};
+      Object.keys(DEFAULT_CATEGORIES).forEach((key) => {
+        categoriesMap[key] = { ...DEFAULT_CATEGORIES[key] };
+      });
+      dictionary = DEFAULT_DICTIONARY.map((item) => ({ ...item }));
+      selectedCategory = "الكل";
+      saveStorage();
       resetConfirmBarEl.classList.remove("show");
-      showImportStatus("تمت استعادة القاموس الافتراضي بنجاح.", "info");
-      startNewRound();
+      showImportStatus("تمت استعادة القاموس الذهني الافتراضي (80 كلمة) بنجاح.", "info");
+      startNewRoundSession();
     });
 
-    // تشغيل اللعبة فور تحميل DOM
+    // ==========================================================================
+    // تهيئة وتشغيل اللعبة
+    // ==========================================================================
     function initGame() {
-      loadDictionary();
-      startNewRound();
-      // إعادة ضبط مواقع حروف الدائرة بعد استقرار الأبعاد النهائية للشاشة
+      loadStorage();
+      startTimerLoop();
+      startNewRoundSession();
       requestAnimationFrame(() => {
         if (currentEntry && !isRoundSolved) {
           buildLetterWheel(currentEntry.word);
