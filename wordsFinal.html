@@ -961,6 +961,338 @@
         font-size: 1.9rem;
       }
     }
+
+    /* ==========================================================================
+       إضافات: لوحات اللاعبين والفريقين على الجانبين + زر كشف الإجابة
+       ========================================================================== */
+    .side-panel {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 950;
+      display: flex;
+      align-items: flex-start;
+      max-height: 80dvh;
+    }
+
+    .side-panel.side-left {
+      left: 0;
+    }
+
+    .side-panel.side-right {
+      right: 0;
+      flex-direction: row-reverse;
+    }
+
+    .side-toggle {
+      width: 34px;
+      min-height: 68px;
+      padding: 8px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      font-size: 1.05rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .side-toggle:active {
+      transform: scale(0.95);
+    }
+
+    .side-left .side-toggle {
+      border-radius: 0 12px 12px 0;
+      border-left: none;
+    }
+
+    .side-right .side-toggle {
+      border-radius: 12px 0 0 12px;
+      border-right: none;
+    }
+
+    .side-toggle-count {
+      font-size: 0.72rem;
+      font-weight: 900;
+      direction: ltr;
+      color: #fde68a;
+    }
+
+    .side-content {
+      display: flex;
+      flex-direction: column;
+      width: clamp(132px, 13vw, 172px);
+      max-height: 76dvh;
+      overflow-y: auto;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .side-left .side-content {
+      border-radius: 0 14px 14px 0;
+      border-left: none;
+    }
+
+    .side-right .side-content {
+      border-radius: 14px 0 0 14px;
+      border-right: none;
+    }
+
+    .side-panel.collapsed .side-content {
+      display: none;
+    }
+
+    .side-players-mode {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-teams-mode {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body.teams-mode .side-players-mode {
+      display: none;
+    }
+
+    body.teams-mode .side-teams-mode {
+      display: flex;
+    }
+
+    .side-panel-title {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+
+    body.teams-mode .side-panel-title {
+      color: #cbd5e1;
+    }
+
+    .side-players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 44dvh;
+      overflow-y: auto;
+    }
+
+    .side-empty {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #64748b;
+      padding: 6px 0;
+    }
+
+    .player-chip {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.9);
+      font-family: var(--font-arabic);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .player-chip:hover {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .player-chip:active {
+      transform: scale(0.94);
+    }
+
+    .player-name {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #f8fafc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .player-score {
+      flex-shrink: 0;
+      min-width: 24px;
+      text-align: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fbbf24;
+      color: #070b14;
+      font-size: 0.8rem;
+      font-weight: 900;
+      direction: ltr;
+    }
+
+    .side-add-form {
+      display: flex;
+      gap: 4px;
+    }
+
+    .side-add-input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: #070b14;
+      color: #f8fafc;
+      font-family: var(--font-arabic);
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .side-add-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .side-add-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 0 10px;
+      background: #10b981;
+      color: #ffffff;
+      font-family: var(--font-arabic);
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .side-add-btn:active {
+      transform: scale(0.92);
+    }
+
+    .team-btn {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 6px;
+      border-radius: 14px;
+      border: 2.5px solid;
+      font-family: var(--font-arabic);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .team-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .team-btn:active {
+      transform: scale(0.93);
+    }
+
+    .team-btn.team-blue {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border-color: #93c5fd;
+      color: #eff6ff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.5);
+    }
+
+    .team-btn.team-red {
+      background: linear-gradient(145deg, #dc2626, #b91c1c);
+      border-color: #fca5a5;
+      color: #fef2f2;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.5);
+    }
+
+    .team-btn-name {
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .team-btn-score {
+      font-size: 1.7rem;
+      font-weight: 900;
+      direction: ltr;
+      line-height: 1;
+    }
+
+    .side-toggle.team-blue-toggle {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border-color: #93c5fd;
+      color: #eff6ff;
+    }
+
+    .side-toggle.team-red-toggle {
+      background: linear-gradient(145deg, #dc2626, #b91c1c);
+      border-color: #fca5a5;
+      color: #fef2f2;
+    }
+
+    .side-toggle.team-blue-toggle .side-toggle-count,
+    .side-toggle.team-red-toggle .side-toggle-count {
+      color: #ffffff;
+      font-size: 0.8rem;
+    }
+
+    .btn-reveal {
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #d8b4fe;
+    }
+
+    .btn-mode {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .winner-box {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.13);
+      border: 2px solid rgba(56, 189, 248, 0.5);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: clamp(1.05rem, 3.8vw, 1.3rem);
+      font-weight: 900;
+      color: #e0f2fe;
+      line-height: 1.55;
+    }
+
+    .winner-box.hidden {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .side-content {
+        width: 118px;
+      }
+      .side-toggle {
+        width: 30px;
+        min-height: 60px;
+      }
+      .team-btn-score {
+        font-size: 1.4rem;
+      }
+      .player-name {
+        font-size: 0.78rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1003,7 +1335,7 @@
 
         <div id="benefitCard" class="benefit-card" role="status" aria-live="polite">
           <div class="benefit-header-row">
-            <span class="benefit-success-tag">إجابة صحيحة!</span>
+            <span id="benefitSuccessTag" class="benefit-success-tag">إجابة صحيحة!</span>
             <span id="benefitTitle" class="benefit-title">تمرين ذهني</span>
           </div>
           <p id="benefitDesc" class="benefit-desc"></p>
@@ -1026,6 +1358,8 @@
       <select id="categorySelect" class="category-select" aria-label="اختيار القسم الذهني"></select>
       <button type="button" id="openAddCatBtn" class="btn-action btn-add-cat">+ قسم</button>
       <button type="button" id="shuffleBtn" class="btn-action btn-shuffle">خلط</button>
+      <button type="button" id="revealBtn" class="btn-action btn-reveal">كشف الإجابة</button>
+      <button type="button" id="modeToggleBtn" class="btn-action btn-mode">وضع الفريقين</button>
       <button type="button" id="nextBtn" class="btn-action">التالي</button>
       <button type="button" id="openDictBtn" class="btn-action">
         <span>القاموس</span>
@@ -1033,6 +1367,60 @@
       </button>
     </footer>
   </main>
+
+  <!-- ========================================================================
+       لوحة اللاعبين / الفريق الأيسر
+       ======================================================================== -->
+  <div class="side-panel side-left" id="leftSidePanel">
+    <button type="button" class="side-toggle" id="leftSideToggle" aria-label="لوحة اللاعبين اليسرى" aria-expanded="true">
+      <span aria-hidden="true">👥</span>
+      <span class="side-toggle-count" id="leftToggleCount">0</span>
+    </button>
+    <div class="side-content">
+      <div class="side-players-mode">
+        <div class="side-panel-title">اللاعبون</div>
+        <div class="side-players-list" id="leftPlayersList"></div>
+        <form class="side-add-form" id="leftAddForm">
+          <input type="text" id="leftPlayerName" class="side-add-input" placeholder="اسم لاعب" maxlength="18" autocomplete="off" />
+          <button type="submit" class="side-add-btn" aria-label="إضافة لاعب">+</button>
+        </form>
+      </div>
+      <div class="side-teams-mode">
+        <div class="side-panel-title">الفريق الأزرق</div>
+        <button type="button" class="team-btn team-blue" id="blueTeamBtn">
+          <span class="team-btn-name">أزرق</span>
+          <span class="team-btn-score" id="blueTeamScore">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       لوحة اللاعبين / الفريق الأيمن
+       ======================================================================== -->
+  <div class="side-panel side-right" id="rightSidePanel">
+    <button type="button" class="side-toggle" id="rightSideToggle" aria-label="لوحة اللاعبين اليمنى" aria-expanded="true">
+      <span aria-hidden="true">👥</span>
+      <span class="side-toggle-count" id="rightToggleCount">0</span>
+    </button>
+    <div class="side-content">
+      <div class="side-players-mode">
+        <div class="side-panel-title">اللاعبون</div>
+        <div class="side-players-list" id="rightPlayersList"></div>
+        <form class="side-add-form" id="rightAddForm">
+          <input type="text" id="rightPlayerName" class="side-add-input" placeholder="اسم لاعب" maxlength="18" autocomplete="off" />
+          <button type="submit" class="side-add-btn" aria-label="إضافة لاعب">+</button>
+        </form>
+      </div>
+      <div class="side-teams-mode">
+        <div class="side-panel-title">الفريق الأحمر</div>
+        <button type="button" class="team-btn team-red" id="redTeamBtn">
+          <span class="team-btn-name">أحمر</span>
+          <span class="team-btn-score" id="redTeamScore">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================================
        شاشة نهاية الجولة الاحتفالية (20 كلمة)
@@ -1045,6 +1433,7 @@
       <p class="celebration-thanks">
         أبدعتم يا أبطال! شكراً لكل من شارك وتفاعل في التعليقات 🌟
       </p>
+      <div id="winnerBox" class="winner-box hidden"></div>
       <div class="celebration-stats">
         <div class="stat-box">
           <span class="stat-label">الكلمات المحلولة</span>
@@ -1403,6 +1792,30 @@
         });
       }
 
+      // صوت كشف الإجابة
+      playReveal() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        [392.0, 493.88, 587.33].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const start = now + idx * 0.09;
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.27);
+        });
+      }
+
       // لحن احتفالي مبهج عند إكمال الجولة بالكامل (20 كلمة)
       playCelebrationFanfare() {
         const ctx = this.ensureContext();
@@ -1467,6 +1880,12 @@
     let isDragging = false;
     let activePointerId = null;
 
+    // حالة اللاعبين والفريقين
+    let playMode = "players"; // "players" | "teams"
+    let players = [];
+    let nextPlayerId = 1;
+    let teamScores = { blue: 0, red: 0 };
+
     // عناصر الواجهة
     const roundBadgeEl = document.getElementById("roundBadge");
     const timerBtnEl = document.getElementById("timerBtn");
@@ -1480,6 +1899,7 @@
     const benefitTitleEl = document.getElementById("benefitTitle");
     const benefitDescEl = document.getElementById("benefitDesc");
     const continueNowBtnEl = document.getElementById("continueNowBtn");
+    const benefitSuccessTagEl = document.getElementById("benefitSuccessTag");
 
     const letterWheelEl = document.getElementById("letterWheel");
     const wheelPolylineEl = document.getElementById("wheelPolyline");
@@ -1487,6 +1907,26 @@
     const openAddCatBtnEl = document.getElementById("openAddCatBtn");
     const shuffleBtnEl = document.getElementById("shuffleBtn");
     const nextBtnEl = document.getElementById("nextBtn");
+    const revealBtnEl = document.getElementById("revealBtn");
+    const modeToggleBtnEl = document.getElementById("modeToggleBtn");
+
+    // عناصر لوحات اللاعبين والفريقين
+    const leftSidePanelEl = document.getElementById("leftSidePanel");
+    const rightSidePanelEl = document.getElementById("rightSidePanel");
+    const leftSideToggleEl = document.getElementById("leftSideToggle");
+    const rightSideToggleEl = document.getElementById("rightSideToggle");
+    const leftToggleCountEl = document.getElementById("leftToggleCount");
+    const rightToggleCountEl = document.getElementById("rightToggleCount");
+    const leftPlayersListEl = document.getElementById("leftPlayersList");
+    const rightPlayersListEl = document.getElementById("rightPlayersList");
+    const leftAddFormEl = document.getElementById("leftAddForm");
+    const rightAddFormEl = document.getElementById("rightAddForm");
+    const leftPlayerNameEl = document.getElementById("leftPlayerName");
+    const rightPlayerNameEl = document.getElementById("rightPlayerName");
+    const blueTeamBtnEl = document.getElementById("blueTeamBtn");
+    const redTeamBtnEl = document.getElementById("redTeamBtn");
+    const blueTeamScoreEl = document.getElementById("blueTeamScore");
+    const redTeamScoreEl = document.getElementById("redTeamScore");
 
     // عناصر شاشة الاحتفال
     const celebrationOverlayEl = document.getElementById("celebrationOverlay");
@@ -1495,6 +1935,7 @@
     const statSolvedValueEl = document.getElementById("statSolvedValue");
     const statTimeValueEl = document.getElementById("statTimeValue");
     const restartRoundBtnEl = document.getElementById("restartRoundBtn");
+    const winnerBoxEl = document.getElementById("winnerBox");
 
     // عناصر نافذة إضافة قسم
     const addCatModalEl = document.getElementById("addCatModal");
@@ -1797,6 +2238,11 @@
       stopConfetti();
       celebrationOverlayEl.classList.remove("open");
 
+      // تصفير نقاط اللاعبين والفريقين مع بداية كل جولة جديدة
+      players.forEach((p) => { p.score = 0; });
+      teamScores = { blue: 0, red: 0 };
+      renderSidePanels();
+
       roundDeck = buildRoundDeck();
       roundIndex = 0;
       roundSolvedCount = 0;
@@ -1831,6 +2277,7 @@
       swipePreviewEl.classList.remove("active");
       errorBannerEl.classList.remove("visible");
       benefitCardEl.classList.remove("visible");
+      benefitSuccessTagEl.textContent = "إجابة صحيحة!";
 
       buildLetterWheel(currentEntry.word);
     }
@@ -1862,6 +2309,9 @@
 
       statSolvedValueEl.textContent = `${roundSolvedCount} / ${total}`;
       statTimeValueEl.textContent = formatSeconds(roundTotalSeconds);
+
+      winnerBoxEl.textContent = buildWinnerMessage();
+      winnerBoxEl.classList.remove("hidden");
 
       celebrationOverlayEl.classList.add("open");
       sfx.playCelebrationFanfare();
@@ -2067,13 +2517,14 @@
       });
     }
 
-    function showCognitiveBenefitCard(entry) {
+    function showCognitiveBenefitCard(entry, revealed = false) {
       const cat = entry.category || "عام";
       const info = categoriesMap[cat] || {
         title: `تمرين قسم: ${cat}`,
         benefit: "ينشط التركيز الذهني وسرعة الربط اللغوي واسترجاع المعلومات."
       };
 
+      benefitSuccessTagEl.textContent = revealed ? "تم كشف الإجابة" : "إجابة صحيحة!";
       benefitTitleEl.textContent = info.title;
       benefitDescEl.textContent = info.benefit;
 
@@ -2105,7 +2556,7 @@
 
         sfx.playSuccess();
         renderWordBoxes(currentEntry.word, true, []);
-        showCognitiveBenefitCard(currentEntry);
+        showCognitiveBenefitCard(currentEntry, false);
       } else {
         sfx.playWrong();
         errorBannerEl.textContent = "إجابة غير صحيحة";
@@ -2116,6 +2567,143 @@
         wordBoardEl.classList.add("shake");
         letterWheelEl.classList.add("shake");
       }
+    }
+
+    // ==========================================================================
+    // زر كشف الإجابة
+    // ==========================================================================
+    function revealCurrentAnswer() {
+      if (!currentEntry || isRoundSolved) return;
+
+      isRoundSolved = true;
+      timerRunning = false;
+      renderTimer();
+
+      sfx.playReveal();
+      renderWordBoxes(currentEntry.word, true, []);
+      showCognitiveBenefitCard(currentEntry, true);
+    }
+
+    // ==========================================================================
+    // إدارة اللاعبين والفريقين (لوحات الجانبين)
+    // ==========================================================================
+    function setPanelCollapsed(panelEl, toggleEl, collapsed) {
+      panelEl.classList.toggle("collapsed", collapsed);
+      toggleEl.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+
+    function getSidePlayers(side) {
+      return players.filter((p) => p.side === side);
+    }
+
+    function renderSidePlayers(side, listEl) {
+      listEl.innerHTML = "";
+      const sidePlayers = getSidePlayers(side);
+
+      if (sidePlayers.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "side-empty";
+        emptyEl.textContent = "لا يوجد لاعبون بعد";
+        listEl.appendChild(emptyEl);
+        return;
+      }
+
+      sidePlayers.forEach((player) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "player-chip";
+        chip.title = `إضافة نقطة إلى ${player.name}`;
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "player-name";
+        nameEl.textContent = player.name;
+
+        const scoreEl = document.createElement("span");
+        scoreEl.className = "player-score";
+        scoreEl.textContent = String(player.score);
+
+        chip.appendChild(nameEl);
+        chip.appendChild(scoreEl);
+
+        chip.addEventListener("click", () => addPointToPlayer(player.id));
+        listEl.appendChild(chip);
+      });
+    }
+
+    function renderSidePanels() {
+      renderSidePlayers("left", leftPlayersListEl);
+      renderSidePlayers("right", rightPlayersListEl);
+
+      blueTeamScoreEl.textContent = String(teamScores.blue);
+      redTeamScoreEl.textContent = String(teamScores.red);
+
+      const isTeams = playMode === "teams";
+      leftToggleCountEl.textContent = isTeams ? String(teamScores.blue) : String(getSidePlayers("left").length);
+      rightToggleCountEl.textContent = isTeams ? String(teamScores.red) : String(getSidePlayers("right").length);
+
+      leftSideToggleEl.classList.toggle("team-blue-toggle", isTeams);
+      rightSideToggleEl.classList.toggle("team-red-toggle", isTeams);
+    }
+
+    function addPlayerToSide(side, inputEl) {
+      const name = inputEl.value.trim();
+      if (!name) return;
+      if (players.some((p) => p.name === name)) {
+        inputEl.value = "";
+        return;
+      }
+      players.push({ id: nextPlayerId++, name: name.slice(0, 18), score: 0, side });
+      inputEl.value = "";
+      renderSidePanels();
+    }
+
+    function addPointToPlayer(playerId) {
+      const player = players.find((p) => p.id === playerId);
+      if (!player) return;
+      player.score++;
+      sfx.playNodeSelect(3);
+      renderSidePanels();
+    }
+
+    function addPointToTeam(team) {
+      if (team !== "blue" && team !== "red") return;
+      teamScores[team]++;
+      sfx.playNodeSelect(team === "blue" ? 2 : 5);
+      renderSidePanels();
+    }
+
+    function buildWinnerMessage() {
+      if (playMode === "teams") {
+        const blue = teamScores.blue;
+        const red = teamScores.red;
+
+        if (blue === 0 && red === 0) {
+          return "لم تُسجَّل نقاط في هذه الجولة.";
+        }
+        if (blue === red) {
+          return `تعادل مثير! الأزرق ${blue} - ${red} الأحمر 🤝`;
+        }
+        const winnerName = blue > red ? "الأزرق" : "الأحمر";
+        return `🏆 الفريق ${winnerName} يفوز بنتيجة ${Math.max(blue, red)} - ${Math.min(blue, red)}! مبروك للفريق الفائز 🎉`;
+      }
+
+      if (players.length === 0) {
+        return "لم يُضف أي لاعب في هذه الجولة.";
+      }
+
+      const maxScore = Math.max(...players.map((p) => p.score));
+      if (maxScore === 0) {
+        return "لم تُسجَّل نقاط في هذه الجولة.";
+      }
+
+      const winners = players.filter((p) => p.score === maxScore);
+      if (winners.length === 1) {
+        const w = winners[0];
+        return `🏆 الفائز: ${w.name} برصيد ${w.score} ${w.score === 1 ? "نقطة" : "نقاط"}! مبروك 🎉`;
+      }
+
+      const names = winners.map((w) => `${w.name} (${w.score})`).join("، ");
+      return `🏆 فاز بالتعادل: ${names}! مبروك للجميع 🎉`;
     }
 
     // ==========================================================================
@@ -2409,9 +2997,49 @@
       }
     });
 
+    // زر كشف الإجابة
+    revealBtnEl.addEventListener("click", revealCurrentAnswer);
+
+    // تبديل وضع اللعب: لاعبون أفراد / فريقان
+    modeToggleBtnEl.addEventListener("click", () => {
+      playMode = playMode === "players" ? "teams" : "players";
+      document.body.classList.toggle("teams-mode", playMode === "teams");
+      modeToggleBtnEl.textContent = playMode === "teams" ? "وضع اللاعبين" : "وضع الفريقين";
+
+      if (playMode === "teams") {
+        setPanelCollapsed(leftSidePanelEl, leftSideToggleEl, false);
+        setPanelCollapsed(rightSidePanelEl, rightSideToggleEl, false);
+      }
+      renderSidePanels();
+    });
+
     nextBtnEl.addEventListener("click", advanceToNextInRound);
     continueNowBtnEl.addEventListener("click", advanceToNextInRound);
     restartRoundBtnEl.addEventListener("click", startNewRoundSession);
+
+    // ==========================================================================
+    // أحداث لوحات اللاعبين والفريقين
+    // ==========================================================================
+    leftSideToggleEl.addEventListener("click", () => {
+      setPanelCollapsed(leftSidePanelEl, leftSideToggleEl, !leftSidePanelEl.classList.contains("collapsed"));
+    });
+
+    rightSideToggleEl.addEventListener("click", () => {
+      setPanelCollapsed(rightSidePanelEl, rightSideToggleEl, !rightSidePanelEl.classList.contains("collapsed"));
+    });
+
+    leftAddFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addPlayerToSide("left", leftPlayerNameEl);
+    });
+
+    rightAddFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addPlayerToSide("right", rightPlayerNameEl);
+    });
+
+    blueTeamBtnEl.addEventListener("click", () => addPointToTeam("blue"));
+    redTeamBtnEl.addEventListener("click", () => addPointToTeam("red"));
 
     // أحداث نافذة إضافة قسم جديد
     openAddCatBtnEl.addEventListener("click", () => {
@@ -2529,6 +3157,13 @@
     function initGame() {
       loadStorage();
       startTimerLoop();
+
+      // ضبط الحالة الابتدائية للوحات الجانبية (مفتوحة على الشاشات الكبيرة فقط)
+      const startCollapsed = window.innerWidth < 1000;
+      setPanelCollapsed(leftSidePanelEl, leftSideToggleEl, startCollapsed);
+      setPanelCollapsed(rightSidePanelEl, rightSideToggleEl, startCollapsed);
+      renderSidePanels();
+
       startNewRoundSession();
       requestAnimationFrame(() => {
         if (currentEntry && !isRoundSolved) {
