@@ -1,7 +1,7 @@
 /* HERO Store data — auto-generated */
 window.HERO_DATA = {
   "version": 1,
-  "updatedAt": "2026-11-12T16:15:53.969Z",
+  "updatedAt": "2026-12-02T19:52:42.688Z",
   "categories": [
     {
       "id": "games",
@@ -470,7 +470,7 @@ window.HERO_DATA = {
       "twitter": "",
       "instagram": "",
       "youtube": "https://www.youtube.com/@Hero1vip",
-      "tiktok": "https://www.tiktok.com/@hero1vip",
+      "tiktok": "https://www.tiktok.com/@gabr_khawater",
       "facebook": "https://web.facebook.com/Rawaj.services",
       "whatsapp": "https://wa.me/249915886600",
       "email": "info@hero1.vip",
